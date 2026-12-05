@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripSync Business</title>
+<meta name="description" content="TripSync Business: one place for travel requests, approvals, itineraries, expense reports, finance review and spending analytics. Interactive prototype.">
+<style>
+:root{
+  color-scheme: light dark;
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg:#f4f7fb; --surface:#ffffff; --surface-2:#f0f4f9; --sky:#e8f1ff; --sky-2:#d6e6fb;
+  --ink:#18283d; --ink-2:#44566e; --muted:#667790; --heading:#14375c;
+  --line:#d3dce8; --line-strong:#b6c4d6;
+  --navy:#14375c; --blue:#1f6f9f; --blue-hover:#185a82; --blue-ink:#ffffff;
+  --btn-dark:#152e52; --link:#1b66a3;
+  --ok:#1d6b3c; --ok-bg:#dcf0e2; --bad:#b42323; --bad-bg:#fbe7e7; --warn:#7a4f00; --warn-bg:#fcefcf;
+  --focus:#2b7fd0; --paper:#ffffff; --paper-ink:#1d2b3f; --paper-line:#cfd7e2;
+  --plane-1:#2569b8; --plane-2:#14305a; --plane-3:#7aa7de; --route:#86a9d3;
+  --shadow:0 1px 2px rgba(20,55,92,.07), 0 6px 18px rgba(20,55,92,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1623; --surface:#142133; --surface-2:#1a2b41; --sky:#16304f; --sky-2:#1d3d63;
+    --ink:#e5edf6; --ink-2:#b5c3d5; --muted:#8c9eb5; --heading:#e9f0f8;
+    --line:#2a3c54; --line-strong:#3c5270;
+    --navy:#0a2340; --blue:#4096cc; --blue-hover:#5aa8d8; --blue-ink:#06151f;
+    --btn-dark:#2f6fa6; --link:#80baec;
+    --ok:#86d8a4; --ok-bg:#16392b; --bad:#ff9d9d; --bad-bg:#3d1d21; --warn:#f2c970; --warn-bg:#3a2f13;
+    --focus:#80baec; --plane-1:#4a8fe0; --plane-2:#cfe0f7; --plane-3:#2c5a96; --route:#4d6e99;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,h4{color:var(--heading);margin:0;line-height:1.2}
+h1{font-size:clamp(1.8rem,4.2vw,2.35rem);font-weight:700;letter-spacing:-.012em}
+h2{font-size:1.15rem;font-weight:650}
+h3{font-size:1.3rem;font-weight:700}
+p{margin:0}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+.ic{width:1.05em;height:1.05em;flex:none}
+
+/* App shell */
+.topbar{background:var(--navy);color:#fff}
+.topbar-in{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:650;font-size:1.3rem;letter-spacing:-.005em}
+.logo-tile{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.13);display:grid;place-items:center}
+.logo-tile svg{width:22px;height:22px}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{color:rgba(255,255,255,.86);text-decoration:none;padding:8px 14px;border-radius:9px;font-weight:550;white-space:nowrap;display:inline-flex;gap:8px;align-items:center}
+.nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav a[aria-current="page"]{background:rgba(255,255,255,.17);color:#fff}
+.count{background:#fff;color:var(--navy);border-radius:999px;font-size:.78rem;font-weight:700;padding:1px 8px;min-width:22px;text-align:center}
+.usermenu{position:relative}
+.user-btn{display:flex;align-items:center;gap:10px;background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;padding:4px 6px;border-radius:12px;text-align:left}
+.user-btn:hover{background:rgba(255,255,255,.1)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#dbe8f7;color:#14375c;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.who{display:flex;flex-direction:column;line-height:1.2}
+.who small{color:rgba(255,255,255,.75)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:260px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(10,30,60,.25);padding:8px;z-index:20}
+.menu[hidden]{display:none}
+.menu-id{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.menu-id b{display:block;color:var(--heading)}
+.menu-id span{display:block;color:var(--muted);font-size:.9rem;word-break:break-all}
+.menu button{width:100%;text-align:left;background:none;border:0;font:inherit;color:var(--ink);padding:10px 12px;border-radius:9px;cursor:pointer}
+.menu button:hover{background:var(--surface-2)}
+main{flex:1}
+.page{max-width:1120px;margin:0 auto;padding:28px 24px 56px}
+.page.narrow{max-width:860px}
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.95rem;margin-bottom:18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.lede{color:var(--ink-2);font-size:1.05rem;margin-top:8px}
+.foot-plane{display:flex;justify-content:center;margin-top:34px;opacity:.95}
+.foot-plane svg{width:150px;height:auto}
+
+/* Buttons and chips */
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:10px 18px;border:1px solid var(--line-strong);background:var(--surface);color:var(--heading);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:background .12s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+.btn.primary:hover{background:var(--blue-hover)}
+.btn.dark{background:var(--btn-dark);border-color:var(--btn-dark);color:#fff;width:100%;min-height:52px;font-size:1.05rem;border-radius:12px}
+.btn.dark:hover{filter:brightness(1.12)}
+.btn.good{color:var(--ok)} .btn.danger{color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:.92rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-link{background:none;border:0;color:var(--link);font:inherit;font-weight:600;cursor:pointer;padding:6px 4px;text-decoration:none}
+.btn-link:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:650;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.neutral{background:var(--surface-2);color:var(--ink-2)}
+.pill.lg{font-size:1.05rem;padding:8px 26px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
+.card + .card{margin-top:18px}
+.card h2{margin-bottom:14px}
+.stack{display:grid;gap:16px}
+
+/* Request cards */
+.req{background:var(--sky);border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:grid;gap:10px}
+.req.done{background:var(--surface);opacity:.92}
+.req-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.req-sub{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;color:var(--ink-2)}
+.req-sub em{font-style:italic;color:var(--ink)}
+.req-line{color:var(--ink-2)}
+.checks{list-style:none;display:flex;gap:6px 24px;flex-wrap:wrap;margin:2px 0 0;padding:0}
+.checks li{display:inline-flex;align-items:center;gap:7px;font-size:.96rem}
+.checks .ok svg{color:var(--ok)}
+.checks .bad{color:var(--bad);font-weight:650}
+.reasons{margin:0;padding-left:20px;color:var(--bad);font-size:.95rem}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.96rem}
+.req-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.req-actions .spacer{flex:1}
+.empty{border:1.5px dashed var(--line-strong);border-radius:14px;padding:32px;text-align:center;color:var(--ink-2);background:var(--surface)}
+.section-title{margin:30px 0 12px;font-size:1.05rem;color:var(--ink-2);font-weight:650}
+
+/* Trips list */
+.trip-row{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:12px 20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.trip-row + .trip-row{margin-top:12px}
+.trip-row b{color:var(--heading);display:block}
+.trip-row small{color:var(--muted)}
+.trip-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Detail grids */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.cols > div{display:grid;gap:18px}
+.cols .card + .card{margin-top:0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.kv dt{color:var(--muted);font-size:.92rem}
+.kv dd{margin:2px 0 0;font-weight:650;color:var(--heading);font-size:1.08rem}
+.kv.one{grid-template-columns:1fr}
+.kv.kv3{grid-template-columns:repeat(3,1fr)}
+.meta-row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;color:var(--ink);font-size:1.08rem;margin-bottom:22px}
+.meta-row i{width:5px;height:5px;border-radius:50%;background:var(--ink);display:inline-block}
+.rec-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rec-row:last-of-type{border-bottom:0}
+.rec-row small{color:var(--muted);display:block}
+.pending-note{color:var(--ink-2);background:var(--surface-2);border-radius:10px;padding:12px 14px}
+
+/* Forms */
+.field{display:grid;gap:6px;align-content:start}
+.field label{font-weight:650;color:var(--heading)}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],input[type=datetime-local],select,textarea{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:10px;padding:12px 14px;width:100%;min-height:48px}
+textarea{min-height:92px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--bad);background:var(--bad-bg)}
+.hint{color:var(--muted);font-size:.92rem}
+.field-err,.error{color:var(--bad);font-weight:600;font-size:.94rem}
+.field-err[hidden],.error[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.span2{grid-column:1/-1}
+.form-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:22px}
+.form-block + .form-block{margin-top:24px}
+.check-field{display:flex;gap:10px;align-items:flex-start}
+.check-field input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
+.banner{border-radius:10px;padding:12px 16px;font-weight:600;margin-bottom:16px}
+.banner.ok{background:var(--ok-bg);color:var(--ok)} .banner.bad{background:var(--bad-bg);color:var(--bad)} .banner.info{background:var(--sky);color:var(--heading)}
+.banner[hidden]{display:none}
+.banner a{color:inherit}
+
+/* Capture */
+.upload{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:22px}
+.upload strong{display:block;color:var(--heading);font-size:1.05rem;word-break:break-all}
+.upload-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.preview{margin-top:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;min-height:340px;display:grid;place-items:center;padding:20px}
+.preview.empty,.preview.busy{color:var(--muted);text-align:center}
+.preview img{max-width:100%;max-height:420px;border-radius:6px}
+.receipt{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-line);width:min(100%,260px);padding:18px 18px 16px;font-size:.82rem;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.receipt h4{color:var(--paper-ink);text-align:center;font-size:.92rem;letter-spacing:.01em}
+.receipt .sub{text-align:center;color:#5d6b7e;font-size:.75rem;margin-top:2px}
+.receipt hr{border:0;border-top:1px solid var(--paper-line);margin:10px 0}
+.receipt .rl{display:flex;justify-content:space-between;gap:10px;margin:6px 0}
+.receipt .thanks{text-align:center;color:#5d6b7e;margin-top:18px;font-size:.75rem}
+.spinner{display:inline-block;width:20px;height:20px;border:3px solid var(--line-strong);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Tables */
+.table-wrap{overflow-x:auto;position:relative}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;background:var(--surface-2);color:var(--muted);font-weight:650;font-size:.92rem;padding:11px 14px}
+td{padding:14px;border-bottom:1px solid var(--line)}
+th.num,td.num{text-align:right;white-space:nowrap}
+td:first-child{white-space:nowrap}
+.table-foot{color:var(--muted);font-size:.92rem;margin-top:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{display:inline-flex;gap:10px;align-items:center;padding:9px 16px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--heading);text-decoration:none;font-weight:600}
+.tab[aria-current="page"]{background:var(--heading);color:var(--bg);border-color:var(--heading)}
+.rows{display:grid;gap:10px}
+.attach{display:grid;grid-template-columns:minmax(150px,1fr) 2fr auto auto;gap:6px 16px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.attach b{color:var(--heading)}
+.attach .fn{word-break:break-all}
+.budget{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.budget > div{padding:12px 14px;border-radius:10px}
+.budget .lbl{color:var(--muted);font-size:.92rem;display:block}
+.budget .val{font-size:1.5rem;font-weight:700;color:var(--heading);display:block;margin-top:2px}
+.budget .remain{background:var(--surface-2)}
+.budget .remain.over .val{color:var(--bad)}
+
+/* Login */
+.login-wrap{flex:1;display:grid;place-items:center;padding:28px 16px}
+.login-card{width:min(100%,460px);background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.login-hero{background:var(--sky);padding:26px 30px 6px}
+.login-hero .brand{color:var(--heading);font-size:1.45rem}
+.login-hero .logo-tile{background:var(--navy);color:#fff;width:50px;height:50px;border-radius:14px}
+.login-hero .logo-tile svg{width:28px;height:28px}
+.login-hero svg.plane{display:block;margin:6px auto 0;width:min(100%,260px);height:auto}
+.login-body{padding:30px 32px 30px}
+.login-body h1{font-size:2.2rem;font-weight:800}
+.login-body .lede{margin:8px 0 24px}
+.login-body .field + .field{margin-top:18px}
+.login-body .btn.dark{margin-top:24px}
+.login-links{text-align:center;margin-top:18px}
+.demo{border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
+.demo p{color:var(--ink-2);font-size:.94rem;margin-bottom:12px}
+.demo-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Dialog + toast */
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--surface);color:var(--ink);width:min(94vw,640px);max-height:90vh;box-shadow:0 20px 60px rgba(5,20,45,.4)}
+dialog.wide{width:min(94vw,820px)}
+dialog::backdrop{background:rgba(8,22,42,.55)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 24px 4px}
+.dlg-body{padding:12px 24px 24px}
+.x{background:none;border:0;font-size:1.8rem;line-height:1;color:var(--muted);cursor:pointer;border-radius:8px;width:40px;height:40px}
+.x:hover{background:var(--surface-2)}
+.sumbox{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:18px;display:grid;gap:10px}
+.sumbox .tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sumbox .tot strong{font-size:1.4rem;color:var(--heading)}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:grid;gap:8px;z-index:60;width:min(92vw,460px)}
+.toast{background:var(--heading);color:var(--bg);border-radius:12px;padding:12px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:rise .18s ease-out}
+.toast.bad{background:var(--bad);color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media (max-width:860px){
+  .cols,.split,.grid3{grid-template-columns:1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+  .trip-row{grid-template-columns:1fr 1fr}
+  .trip-actions{grid-column:1/-1;justify-content:flex-start}
+  .attach{grid-template-columns:1fr auto auto}
+  .attach .fn{grid-column:1/-1;order:3}
+  .budget{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .topbar-in{padding:12px 16px;gap:10px}
+  .nav{order:3;width:100%;margin-left:0;overflow-x:auto}
+  .usermenu{margin-left:auto}
+  .who{display:none}
+  .page{padding:22px 16px 48px}
+  .grid2,.kv,.kv.kv3{grid-template-columns:1fr}
+  .login-body{padding:26px 22px}
+  .card{padding:18px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- v2 additions ---- */
+:root{--teal:#12806f;--teal-bg:#d9f1ec;--warn-ic:#a86a00}
+@media (prefers-color-scheme: dark){:root{--teal:#5ccbb6;--teal-bg:#133b36;--warn-ic:#f2c970}}
+.btn.sm.primary{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 26px}
+.tile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.tile:hover{border-color:var(--line-strong)}
+.tile b{display:block;font-size:2rem;color:var(--heading);line-height:1.1}
+.tile.alert b{color:var(--bad)}
+.tile span{color:var(--ink-2)}
+.actions-row{display:flex;gap:10px;flex-wrap:wrap}
+.callout{background:var(--sky);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px;color:var(--heading)}
+
+/* policy rows */
+.prow{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .ic{margin-top:4px;font-size:1.25rem}
+.prow.ok .ic{color:var(--ok)}
+.prow.bad{color:var(--bad)}
+.prow.bad b{color:var(--bad)}
+.prow b{color:var(--heading);font-size:1.05rem}
+.prow p{margin-top:2px;color:inherit}
+.prow.ok p{color:var(--ink-2)}
+.prow .fix{color:var(--ink);font-weight:600;margin-top:6px}
+.big-ref{font-size:2.4rem;font-weight:800;color:var(--heading);letter-spacing:.01em;margin:6px 0 10px}
+.result-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.readonly{background:var(--surface-2)}
+input[readonly]{color:var(--ink-2);cursor:default}
+.total-line{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.total-line strong{font-size:1.5rem;color:var(--heading)}
+
+/* comments box in manager cards */
+.cbox{display:grid;gap:6px}
+.cbox label{font-weight:650;color:var(--heading)}
+.cbox textarea{min-height:72px;background:var(--surface)}
+
+/* capture: line items */
+.lines{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:1fr 130px 40px;gap:8px;align-items:center}
+.line .x{width:40px;height:44px;font-size:1.4rem}
+.fail{max-width:360px;text-align:left;display:grid;gap:10px;color:var(--ink)}
+.fail b{color:var(--bad);font-size:1.1rem}
+.mini{font-size:.92rem;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;font-weight:650;border-radius:999px;padding:2px 10px;background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+
+/* submission checks */
+.srow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .ic{margin-top:4px;font-size:1.15rem}
+.srow.ok .ic{color:var(--ok)} .srow.bad .ic,.srow.bad b{color:var(--bad)} .srow.warn .ic{color:var(--warn-ic)}
+.srow b{color:var(--heading)}
+.srow p{color:var(--ink-2);font-size:.95rem}
+
+/* finance split pane */
+.queue{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.qchip{display:grid;gap:2px;text-align:left;font:inherit;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:10px 16px;color:var(--ink);cursor:pointer}
+.qchip b{color:var(--heading)}
+.qchip small{color:var(--muted)}
+.qchip[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.pane{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}
+.pane > section{min-width:0}
+.variance{margin:14px 0 4px}
+.vbar{position:relative;height:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:999px}
+.vbar.over i{background:var(--bad)}
+.vlegend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.95rem;color:var(--ink-2)}
+.rowbtn{background:none;border:0;font:inherit;color:var(--link);font-weight:600;cursor:pointer;text-align:left;padding:0}
+.rowbtn:hover{text-decoration:underline}
+tr.sel td{background:var(--sky)}
+.ocr{display:flex;align-items:center;gap:10px;margin-top:6px}
+.ocr .vbar{flex:1;height:12px}
+.ocr .vbar i{background:var(--teal)}
+.ocr.warn .vbar i{background:var(--warn-ic)} .ocr.bad .vbar i{background:var(--bad)}
+.receipt.lg{width:min(100%,360px);font-size:.95rem;padding:26px 24px}
+.receipt.lg h4{font-size:1.1rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;color:var(--muted);word-break:break-all}
+tr.failed td{background:var(--bad-bg)}
+tr.failed td:first-child{box-shadow:inset 4px 0 0 var(--bad)}
+.diag{color:var(--bad);font-weight:600;font-size:.92rem}
+.nowrap{white-space:nowrap}
+
+/* analytics */
+.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.filters .field label{font-size:.92rem}
+.lockrow{display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:.94rem;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;border-top:4px solid var(--line-strong)}
+.kpi.est{border-top-color:var(--blue)} .kpi.act{border-top-color:var(--teal)}
+.kpi span{display:block;color:var(--ink-2);font-size:.95rem}
+.kpi b{display:block;font-size:1.7rem;color:var(--heading);margin-top:2px}
+.kpi small{color:var(--muted)}
+.kpi.over b{color:var(--bad)} .kpi.under b{color:var(--ok)}
+.crow{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.cbars{display:grid;gap:6px}
+.cb{display:flex;align-items:center;gap:10px}
+.cb i{display:block;height:18px;border-radius:5px;min-width:3px}
+.cb.est i{background:var(--blue)} .cb.act i{background:var(--teal)}
+.cb span{font-size:.9rem;color:var(--ink-2);white-space:nowrap}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px;color:var(--ink-2);font-size:.94rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pos{color:var(--bad);font-weight:600} .neg{color:var(--ok);font-weight:600}
+
+@media (max-width:980px){.pane{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.tiles{grid-template-columns:1fr}.filters,.kpis{grid-template-columns:1fr}.crow{grid-template-columns:1fr}.line{grid-template-columns:1fr 100px 40px}}
+
+.pane > .card{margin-top:0}
+.tag{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div id="dlgBody"></div></dialog>
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="replaceFile" hidden accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+<noscript><p style="padding:24px">TripSync needs JavaScript to run this prototype.</p></noscript>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   TripSync Business: interactive prototype
+   Everything below is plain JavaScript. To change the demo story, edit
+   the DATA section (USERS, COST_CENTERS, POLICY and buildSeed). If you
+   change seed data, also bump STORAGE_KEY so visitors get the new data.
+   ===================================================================== */
+
+/* ---------- Helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DEMO_TODAY = '2026-12-02';   // fixed "today" so policy checks stay consistent in the demo
+const money = n => (n<0?'-':'') + '$' + Math.abs(Number(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const round2 = n => Math.round(n*100)/100;
+const pad = (n,w=2) => String(n).padStart(w,'0');
+const parseD = s => { const [y,m,d] = s.slice(0,10).split('-').map(Number); return new Date(y,m-1,d); };
+const isoD = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays = (s,n) => { const d = parseD(s); d.setDate(d.getDate()+n); return isoD(d); };
+const fmtDate = s => { const d = parseD(s); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const fmtRange = (a,b) => {
+  const x = parseD(a), y = parseD(b);
+  if (x.getFullYear()===y.getFullYear()) {
+    if (x.getMonth()===y.getMonth()) return `${MON[x.getMonth()]} ${x.getDate()}\u2013${y.getDate()}, ${x.getFullYear()}`;
+    return `${MON[x.getMonth()]} ${x.getDate()} \u2013 ${MON[y.getMonth()]} ${y.getDate()}, ${x.getFullYear()}`;
+  }
+  return `${fmtDate(a)} \u2013 ${fmtDate(b)}`;
+};
+const fmtDT = s => { const d = new Date(s); let h = d.getHours(); const m = pad(d.getMinutes()); const ap = h>=12?'PM':'AM'; h = h%12||12; return `${MON[d.getMonth()]} ${d.getDate()}, ${h}:${m} ${ap}`; };
+const daysBetween = (a,b) => Math.round((parseD(b)-parseD(a))/864e5);
+const clone = o => JSON.parse(JSON.stringify(o));
+const sum = a => a.reduce((x,y) => x+y, 0);
+
+/* ---------- DATA: people, cost centers, policy ---------- */
+const COST_CENTERS = {
+  'CC-402':{dept:'Marketing'}, 'CC-118':{dept:'Sales'}, 'CC-215':{dept:'Engineering'},
+  'CC-310':{dept:'Client Services'}, 'CC-501':{dept:'Operations'}
+};
+const DEPTS = [...new Set(Object.values(COST_CENTERS).map(c => c.dept))];
+const ccLabel = cc => `${cc} \u00b7 ${COST_CENTERS[cc].dept}`;
+
+const USERS = {
+  rebecca:{key:'rebecca',demo:true,name:'Rebecca Agababian',email:'rebecca.agababian@tripsync.demo',role:'employee',dept:'Marketing',cc:'CC-402',manager:'Priya Raman',initials:'RA'},
+  priya:{key:'priya',demo:true,name:'Priya Raman',email:'priya.raman@tripsync.demo',role:'manager',dept:'Marketing',cc:'CC-402',initials:'PR'},
+  marcus:{key:'marcus',demo:true,name:'Marcus Lee',email:'marcus.lee@tripsync.demo',role:'coordinator',dept:'Travel Operations',initials:'ML'},
+  helen:{key:'helen',demo:true,name:'Helen Park',email:'helen.park@tripsync.demo',role:'finance',dept:'Finance',initials:'HP'},
+  omar:{key:'omar',demo:true,name:'Omar Haddad',email:'omar.haddad@tripsync.demo',role:'analyst',dept:'Strategy and Analytics',initials:'OH'},
+  tomas:{key:'tomas',name:'Tom\u00e1s Rivera',role:'employee',dept:'Marketing',cc:'CC-402',initials:'TR'},
+  daniel:{key:'daniel',name:'Daniel Cho',role:'employee',dept:'Sales',cc:'CC-118',initials:'DC'},
+  mei:{key:'mei',name:'Mei Tan',role:'employee',dept:'Engineering',cc:'CC-215',initials:'MT'},
+  alex:{key:'alex',name:'Alex Morgan',role:'employee',dept:'Client Services',cc:'CC-310',initials:'AM'},
+  jordan:{key:'jordan',name:'Jordan Ellis',role:'employee',dept:'Operations',cc:'CC-501',initials:'JE'}
+};
+const PASSWORD = 'tripsync';
+const ROLE_LABEL = {employee:'Employee',manager:'Department manager',coordinator:'Travel coordinator',finance:'Finance admin',analyst:'Corporate analyst'};
+const HOME = {employee:'home',manager:'review',coordinator:'trips',finance:'finance',analyst:'analytics'};
+const ALLOWED = {
+  employee:['home','trips','requests','new-request','expenses','capture'],
+  manager:['review','analytics','trips'],
+  coordinator:['trips','itinerary'],
+  finance:['finance','trips'],
+  analyst:['analytics','trips']
+};
+
+/* Company travel policy (mirrors the travel_policies table in the report) */
+const POLICY = {maxDailyMeal:75, maxHotelNightly:275, minLeadDays:14, budgetCap:1500};
+const RATES = {USD:1, EUR:1.08, GBP:1.27, CAD:0.73};
+const CATEGORIES = ['Hotel / Lodging','Meals','Ground transport','Airfare','Other'];
+const GL = [['6110','Airfare'],['6120','Lodging'],['6130','Ground transportation'],['6140','Meals and entertainment'],['6190','Other travel expense']];
+const GL_BY_CAT = {'Airfare':'6110','Hotel / Lodging':'6120','Ground transport':'6130','Meals':'6140','Other':'6190'};
+
+const STATUS = {
+  pending:{label:'Pending approval',tone:'warn'},
+  needs_correction:{label:'Not submitted: needs correction',tone:'bad'},
+  approved:{label:'Approved',tone:'ok'},
+  rejected:{label:'Rejected',tone:'bad'},
+  changes:{label:'Changes requested',tone:'warn'}
+};
+const REPORT_STATUS = {
+  draft:{label:'Draft',tone:'neutral'}, submitted:{label:'Submitted',tone:'warn'},
+  approved:{label:'Approved by finance',tone:'ok'}, returned:{label:'Returned for correction',tone:'bad'}
+};
+const COST_LABELS = {flight:'Flights',lodging:'Lodging',ground:'Ground transport',meals:'Meals'};
+
+/* ---------- DATA: seed (demo story) ---------- */
+const STORAGE_KEY = 'tripsync-prototype-v2';
+function buildSeed(){
+  const trips = [], requests = [], expenses = {};
+  const T = o => trips.push(Object.assign({status:'approved',purpose:'',itinerary:null,est:null}, o));
+  const I = (id,date,category,desc,merchant,no,amount,file,ocr,extra) => Object.assign({id,date,category,desc,merchant,no,amount,file,ocr}, extra||{});
+
+  // Rebecca Agababian (Marketing): the main walkthrough
+  T({id:'TS-1042',name:'Boston client visit',dest:'Boston, MA',start:'2026-11-18',end:'2026-11-20',owner:'rebecca',cc:'CC-402',est:1000,purpose:'On-site review with the Harbor Group account team',
+     itinerary:{flight:'Delta DL 1432',departure:'2026-11-18T09:30',hotel:'Harbor Hotel Boston',confirmation:'HHB-83251',ground:'Airport shuttle reserved',updatedAt:'2026-11-10'}});
+  T({id:'TS-1031',name:'Los Angeles partner workshop',dest:'Los Angeles, CA',start:'2026-10-01',end:'2026-10-04',owner:'rebecca',cc:'CC-402',est:1500,purpose:'Two-day workshop with channel partners',
+     itinerary:{flight:'United UA 512',departure:'2026-10-01T07:15',hotel:'Pacific Crest Hotel',confirmation:'PCH-20931',ground:'Rental car reserved',updatedAt:'2026-09-18'}});
+  T({id:'TS-1058',name:'Raleigh business trip',dest:'Raleigh, NC',start:'2027-03-10',end:'2027-03-13',owner:'rebecca',cc:'CC-402',status:'pending',purpose:'Quarterly planning with the Raleigh team'});
+  T({id:'TS-1061',name:'Seattle business trip',dest:'Seattle, WA',start:'2027-02-09',end:'2027-02-11',owner:'rebecca',cc:'CC-402',status:'pending',purpose:'Partner marketing summit'});
+  T({id:'TS-1063',name:'Chicago business trip',dest:'Chicago, IL',start:'2027-02-16',end:'2027-02-19',owner:'rebecca',cc:'CC-402',status:'needs_correction',purpose:'Industry marketing conference'});
+  const R = (tripId,costs,status,submitted) => requests.push({id:tripId,tripId,owner:'rebecca',costs,status,note:'',submitted,cc:'CC-402'});
+  R('TS-1042',{flight:420,lodging:310,ground:70,meals:200},'approved','2026-10-12');
+  R('TS-1031',{flight:450,lodging:650,ground:100,meals:300},'approved','2026-08-24');
+  R('TS-1058',{flight:412,lodging:567,ground:120,meals:225},'pending','2026-11-30');
+  R('TS-1061',{flight:380,lodging:420,ground:90,meals:180},'pending','2026-12-01');
+  R('TS-1063',{flight:520,lodging:1020,ground:140,meals:420},'needs_correction','2026-12-02');
+  requests.find(r => r.id==='TS-1042').note = 'Approved. Keep the hotel within the nightly limit.';
+
+  expenses['TS-1042'] = {id:null,status:'draft',submittedOn:null,decidedOn:null,financeNote:'',sync:null,items:[
+    I('e1','2026-11-18','Hotel / Lodging','Harbor Hotel Boston','Harbor Hotel Boston','HHB-83251',248.6,'harbor-hotel-receipt.jpg',96),
+    I('e2','2026-11-18','Meals','Dinner during client visit','City Cafe','CC-40716',52.4,'dinner-receipt.jpg',94),
+    I('e3','2026-11-18','Ground transport','Airport shuttle to Harbor Hotel','Airport Shuttle','AS-90421',38,'airport-shuttle-receipt.jpg',91)]};
+  expenses['TS-1031'] = {id:'EXP-2026-0842',status:'submitted',submittedOn:'2026-10-08',decidedOn:null,financeNote:'',sync:null,items:[
+    I('e4','2026-10-01','Airfare','Round trip, United UA 512','United Airlines','UA-77214',389.4,'united-receipt.pdf',97),
+    I('e5','2026-10-01','Hotel / Lodging','Pacific Crest Hotel, 3 nights','Pacific Crest Hotel','PCH-20931',612,'pacific-crest-receipt.jpg',93),
+    I('e6','2026-10-02','Meals','Client dinner','Lumen Steakhouse','LSH-30418',385,'client-dinner-receipt.jpg',71,{lines:[['Tasting menu for two',310],['Wine pairing',55]],tax:20})]};
+
+  // Other departments: history for finance and analytics
+  const hist = o => {
+    T({id:o.id,name:o.name,dest:o.dest,start:o.start,end:o.end,owner:o.owner,cc:USERS[o.owner].cc,est:o.est,purpose:o.purpose||''});
+    expenses[o.id] = {id:'EXP-2026-'+o.rep,status:o.status||'approved',submittedOn:addDays(o.end,1),decidedOn:o.status==='submitted'?null:addDays(o.end,4),financeNote:'',
+      sync:o.sync||null, items:o.items.map((p,i) => { const d = p[0]==='Other' ? 'Other travel expense' : p[0]; return I('h'+o.rep+'-'+i,o.start,p[0],d,d,'\u2014',p[1],'receipt-'+o.id.toLowerCase()+'-'+(i+1)+'.pdf',90+((i*3+o.est/50)%9)); })};
+  };
+  const synced = (ref,rep) => ({status:'SYNCED',ref,key:idemKey('EXP-2026-'+rep),retries:0,error:'',at:'Synced'});
+  hist({id:'TS-1012',name:'Dallas vendor audit',dest:'Dallas, TX',start:'2026-06-02',end:'2026-06-04',owner:'jordan',est:900,rep:'0801',sync:synced('SAP-GL-9941207','0801'),
+    items:[['Airfare',318.40],['Hotel / Lodging',389.00],['Meals',163.85]]});
+  hist({id:'TS-1015',name:'Denver client onsite',dest:'Denver, CO',start:'2026-07-07',end:'2026-07-09',owner:'alex',est:950,rep:'0809',sync:synced('SAP-GL-9943366','0809'),
+    items:[['Airfare',301.20],['Hotel / Lodging',412.00],['Ground transport',61.40],['Meals',109.50]]});
+  hist({id:'TS-1027',name:'San Jose conference',dest:'San Jose, CA',start:'2026-08-11',end:'2026-08-13',owner:'mei',est:1200,rep:'0824',sync:synced('SAP-GL-9945820','0824'),
+    items:[['Airfare',402.30],['Other',450.00],['Hotel / Lodging',366.90],['Meals',99.00]]});
+  hist({id:'TS-1019',name:'Chicago sales summit',dest:'Chicago, IL',start:'2026-09-14',end:'2026-09-17',owner:'daniel',est:1400,rep:'0840',
+    sync:{status:'FAILED',ref:'',key:idemKey('EXP-2026-0840'),retries:0,error:'HTTP 503 Service Unavailable: the ERP gateway timed out.',at:'Nov 30, 2:12 PM'},
+    items:[['Airfare',410.30],['Hotel / Lodging',645.00],['Meals',207.00]]});
+  hist({id:'TS-1033',name:'New York trade show',dest:'New York, NY',start:'2026-09-22',end:'2026-09-25',owner:'tomas',est:1450,rep:'0835',sync:synced('SAP-GL-9946902','0835'),
+    items:[['Airfare',276.40],['Hotel / Lodging',744.00],['Other',190.00],['Meals',167.00]]});
+  hist({id:'TS-1022',name:'Austin engineering offsite',dest:'Austin, TX',start:'2026-10-05',end:'2026-10-08',owner:'mei',est:1500,rep:'0838',sync:synced('SAP-GL-9947731','0838'),
+    items:[['Airfare',388.55],['Hotel / Lodging',702.00],['Ground transport',98.00],['Meals',243.00]]});
+  hist({id:'TS-1024',name:'Atlanta client workshop',dest:'Atlanta, GA',start:'2026-10-20',end:'2026-10-21',owner:'daniel',est:800,rep:'0841',status:'submitted',
+    items:[['Airfare',296.40],['Hotel / Lodging',214.00],['Meals',134.50]]});
+
+  return {session:null, counters:{trip:1064,rep:843,item:20}, trips, requests, expenses};
+}
+function idemKey(id){ let h = 0; for (const c of id) h = (h*31 + c.charCodeAt(0)) >>> 0; return 'idem-' + id.toLowerCase().replace('exp-','') + '-' + h.toString(16).padStart(8,'0'); }
+
+const SAMPLES = [
+  {merchant:'Back Bay Bistro',no:'BBB-20418',date:'2026-11-19',cat:'Meals',lines:[['Entr\u00e9es x2',44.00],['Beverages',12.50]],tax:4.95,ocr:96},
+  {merchant:'Metro Cab Co.',no:'MC-55120',date:'2026-11-20',cat:'Ground transport',lines:[['Fare, hotel to client office',22.00],['Gratuity',5.50]],tax:0,ocr:92},
+  {merchant:'Logan Airport Grill',no:'LAG-90377',date:'2026-11-20',cat:'Meals',lines:[['Breakfast sandwich',11.25],['Coffee',4.50]],tax:1.50,ocr:89}
+];
+
+/* ---------- State ---------- */
+let S = load();
+const BLOBS = {};              // uploaded receipt images (in memory only)
+let CAP = null, FLASH = null, SAMPLE_I = 0, PENDING_REPLACE = null, FIN = {report:null,item:null}, LASTR = null;
+let ANF = {from:'2026-01-01', to:'2027-12-31', dept:'', cc:'', emp:'', trip:''};
+
+function load(){ try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch(e){} return buildSeed(); }
+function save(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e){} }
+const tripById = id => S.trips.find(t => t.id===id);
+const reqById = id => S.requests.find(r => r.id===id);
+const total = req => round2(sum(Object.values(req.costs).map(v => +v||0)));
+const repTotal = rep => round2(sum(rep.items.map(i => i.amount)));
+const pill = (st, extra='') => `<span class="pill ${STATUS[st].tone} ${extra}">${STATUS[st].label}</span>`;
+const repPill = (st, extra='') => `<span class="pill ${REPORT_STATUS[st].tone} ${extra}">${REPORT_STATUS[st].label}</span>`;
+const editable = rep => rep.status==='draft' || rep.status==='returned';
+const userTrips = u => S.trips.filter(t => t.owner===u.key);
+
+/* ---------- Policy engine (UC-02) ---------- */
+function checks(req, trip, base){
+  const t = total(req), c = req.costs;
+  const haveDates = trip && trip.start && trip.end && trip.end >= trip.start;
+  const days = haveDates ? daysBetween(trip.start, trip.end) + 1 : 0;
+  const nights = haveDates ? Math.max(days-1, 1) : 0;
+  const out = {total:t, days, nights};
+
+  const cap = POLICY.budgetCap, bOk = t <= cap;
+  out.budget = {ok:bOk, title:'Budget threshold',
+    detail: bOk ? `Estimated total ${money(t)} is within the ${money(cap)} trip cap.` : `Estimated total ${money(t)} is ${money(t-cap)} over the ${money(cap)} trip cap.`,
+    fix: bOk ? '' : `Reduce the estimated expenses by at least ${money(t-cap)}.`};
+
+  let lOk = false, lDetail = 'Enter a departure date to check lead time.', lFix = '';
+  if (trip && trip.start) {
+    const d = daysBetween(base || DEMO_TODAY, trip.start);
+    lOk = d >= POLICY.minLeadDays;
+    lDetail = lOk ? `Departure is ${d} days after submission. Policy requires at least ${POLICY.minLeadDays}.` : (d < 0 ? 'The departure date has already passed.' : `Departure is only ${d} day${d===1?'':'s'} away. Policy requires at least ${POLICY.minLeadDays} days' notice.`);
+    lFix = lOk ? '' : `Choose a departure date of ${fmtDate(addDays(base || DEMO_TODAY, POLICY.minLeadDays))} or later.`;
+  }
+  out.lead = {ok:lOk, title:'Booking lead time', detail:lDetail, fix:lFix};
+
+  let pOk = false, pDetail = 'Enter travel dates to check per diem.', pFix = '';
+  if (haveDates) {
+    const mpd = (+c.meals||0)/days, lpn = (+c.lodging||0)/nights;
+    const mOk = mpd <= POLICY.maxDailyMeal, lOk2 = lpn <= POLICY.maxHotelNightly;
+    pOk = mOk && lOk2;
+    pDetail = `Meals: ${money(mpd)} per day (limit ${money(POLICY.maxDailyMeal)}). Lodging: ${money(lpn)} per night (limit ${money(POLICY.maxHotelNightly)}).`;
+    const fixes = [];
+    if (!mOk) fixes.push(`keep meals at ${money(POLICY.maxDailyMeal*days)} or less for ${days} days`);
+    if (!lOk2) fixes.push(`keep lodging at ${money(POLICY.maxHotelNightly*nights)} or less for ${nights} night${nights===1?'':'s'}`);
+    pFix = fixes.length ? (fixes.join(' and ').replace(/^./, c => c.toUpperCase())) + '.' : '';
+  }
+  out.perdiem = {ok:pOk, title:'Per-diem limits', detail:pDetail, fix:pFix};
+  out.ok = bOk && lOk && pOk;
+  return out;
+}
+const reqBase = req => (req.submitted && ['pending','approved','rejected','changes'].includes(req.status)) ? req.submitted : DEMO_TODAY;
+
+/* Expense report flags: per-diem exceptions on submitted items */
+function reportFlags(tripId){
+  const rep = S.expenses[tripId], trip = tripById(tripId), out = {};
+  if (!rep || !trip) return out;
+  const days = daysBetween(trip.start, trip.end) + 1, nights = Math.max(days-1, 1);
+  const meals = rep.items.filter(i => i.category==='Meals'), mt = sum(meals.map(i => i.amount));
+  if (mt/days > POLICY.maxDailyMeal) meals.forEach(i => out[i.id] = `Meals total ${money(mt)} is ${money(mt/days)} per day over ${days} days, above the ${money(POLICY.maxDailyMeal)} per diem.`);
+  const lod = rep.items.filter(i => i.category==='Hotel / Lodging'), lt = sum(lod.map(i => i.amount));
+  if (lt/nights > POLICY.maxHotelNightly) lod.forEach(i => out[i.id] = `Lodging is ${money(lt/nights)} per night, above the ${money(POLICY.maxHotelNightly)} limit.`);
+  return out;
+}
+
+/* ---------- Icons and art ---------- */
+const ICON_CHECK = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
+const ICON_X = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+const ICON_WARN = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l8 14H2z"/><path d="M10 8.5v4M10 15h.01"/></svg>';
+const ICON_LOCK = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>';
+const ICON_BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M9.5 8V6.5A1.5 1.5 0 0 1 11 5h2a1.5 1.5 0 0 1 1.5 1.5V8M9.5 11.5v4M14.5 11.5v4"/></svg>';
+const PLANE = `<svg class="plane" viewBox="0 0 240 120" aria-hidden="true">
+  <circle cx="128" cy="52" r="40" fill="var(--sky-2)"/>
+  <path d="M18 96C52 66 84 90 118 76S170 60 190 44" fill="none" stroke="var(--route)" stroke-width="2.2" stroke-dasharray="5 7" stroke-linecap="round"/>
+  <circle cx="64" cy="40" r="3" fill="var(--route)"/><circle cx="206" cy="86" r="3" fill="var(--route)"/>
+  <path d="M104 50L190 20 150 82 136 60Z" fill="var(--plane-1)"/>
+  <path d="M136 60L190 20 142 56Z" fill="var(--plane-2)"/>
+  <path d="M136 60L142 84 150 82Z" fill="var(--plane-3)"/>
+</svg>`;
+const checkItem = (ok, label) => `<li class="${ok?'ok':'bad'}">${ok?ICON_CHECK:ICON_X}<span class="sr">${ok?'Passed:':'Failed:'}</span>${label}</li>`;
+const checkList = c => `<ul class="checks">${checkItem(c.budget.ok,'In budget')}${checkItem(c.lead.ok,'Adequate lead time')}${checkItem(c.perdiem.ok,'Within per diem')}</ul>`;
+const policyRows = c => ['budget','lead','perdiem'].map(k => { const r = c[k];
+  return `<div class="prow ${r.ok?'ok':'bad'}">${r.ok?ICON_CHECK:ICON_X}<div><b>${r.title}</b><span class="sr">${r.ok?' passed':' failed'}</span><p>${esc(r.detail)}</p>${(!r.ok&&r.fix)?`<p class="fix">To fix: ${esc(r.fix)}</p>`:''}</div></div>`; }).join('');
+
+/* ---------- Form helpers ---------- */
+const fld = (name,label,input,o={}) => `<div class="field ${o.cls||''}" data-f="${name}"><label for="f-${name}">${label}</label>${input}${o.hint?`<p class="hint" id="hint-${name}">${o.hint}</p>`:''}<p class="field-err" id="err-${name}" hidden></p></div>`;
+const inp = (name,type,val='',attrs='') => `<input id="f-${name}" name="${name}" type="${type}" value="${esc(val)}" aria-describedby="err-${name}" ${attrs}>`;
+function showErrors(root, errs){
+  root.querySelectorAll('.field[data-f]').forEach(f => {
+    const k = f.dataset.f, p = f.querySelector('.field-err'), el = f.querySelector('input,select,textarea');
+    if (errs[k]) { p.textContent = errs[k]; p.hidden = false; el && el.setAttribute('aria-invalid','true'); }
+    else { p.hidden = true; el && el.removeAttribute('aria-invalid'); }
+  });
+  const first = root.querySelector('[aria-invalid="true"]'); if (first) first.focus();
+}
+
+/* ---------- Toast + modal ---------- */
+function toast(msg, kind=''){
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+const dlg = $('#dlg');
+function openModal(title, body, wide=false){
+  $('#dlgBody').innerHTML = `<div class="dlg-head"><h2 id="dlgTitle">${title}</h2><button class="x" data-act="close-modal" aria-label="Close">\u00d7</button></div><div class="dlg-body">${body}</div>`;
+  dlg.classList.toggle('wide', wide);
+  if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); }
+}
+function closeModal(){ if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } }
+dlg.addEventListener('click', e => { if (e.target === dlg) closeModal(); });
+
+/* ---------- Router (in-memory, hash kept in sync when the page allows it) ---------- */
+const hashRoute = () => { try { return location.hash.replace(/^#\/?/,''); } catch(e){ return ''; } };
+let CURRENT = hashRoute();
+const route = () => CURRENT.split('/').filter(Boolean);
+function setHash(p, replace){ try { if (replace) history.replaceState(null,'','#/'+p); else if (location.hash !== '#/'+p) location.hash = '/'+p; } catch(e){} }
+function go(p){ CURRENT = p; setHash(p); render(); }
+window.addEventListener('hashchange', () => { const h = hashRoute(); if (h !== CURRENT) { CURRENT = h; render(); } });
+
+function render(){
+  const parts = route(), user = S.session && USERS[S.session];
+  if (!user) {
+    if (parts[0] !== 'login') { CURRENT = 'login'; setHash('login', true); }
+    app(loginView()); document.title = 'Sign in \u00b7 TripSync Business'; return;
+  }
+  const key = parts[0];
+  const needsId = (key==='trips' && !parts[1] && !['employee','coordinator'].includes(user.role));
+  if (!key || !ALLOWED[user.role].includes(key) || needsId) { CURRENT = HOME[user.role]; setHash(CURRENT, true); return render(); }
+  let html;
+  if (key==='home') html = homeView(user);
+  else if (key==='trips') html = parts[1] ? tripDetailView(user, parts[1]) : tripsView(user);
+  else if (key==='requests') html = requestsView(user);
+  else if (key==='new-request') html = parts[1]==='result' ? resultView(user, parts[2]) : newRequestView(user, parts[1]);
+  else if (key==='review') html = reviewView(user);
+  else if (key==='expenses') html = expensesView(user, parts[1]);
+  else if (key==='capture') html = captureView(user, parts[1]);
+  else if (key==='itinerary') html = itineraryView(user, parts[1]);
+  else if (key==='finance') html = financeView(user);
+  else if (key==='analytics') html = analyticsView(user);
+  app(shell(user, key, html));
+  document.title = 'TripSync Business';
+  if (CURRENT !== LASTR) { window.scrollTo(0,0); LASTR = CURRENT; }
+  if (key==='new-request' && parts[1]!=='result') updateReqPreview();
+}
+const app = html => { $('#app').innerHTML = html; };
+
+function shell(user, active, content){
+  const pendMgr = S.requests.filter(r => r.status==='pending' && USERS[r.owner].cc===user.cc).length;
+  const finWait = Object.values(S.expenses).filter(r => r.status==='submitted').length;
+  const badge = n => n ? ` <span class="count" aria-label="${n} waiting">${n}</span>` : '';
+  let nav;
+  if (user.role==='employee') nav = [['home','Home'],['trips','My trips'],['requests','Requests'],['expenses','Expenses']];
+  else if (user.role==='manager') nav = [['review','Items to review'+badge(pendMgr)],['analytics','Department spending']];
+  else if (user.role==='coordinator') nav = [['trips','Trips'],['itinerary','Itinerary editor']];
+  else if (user.role==='finance') nav = [['finance','Finance review'+badge(finWait)]];
+  else nav = [['analytics','Spending analytics']];
+  const act = ({capture:'expenses','new-request':'requests'})[active] || active;
+  return `<header class="topbar"><div class="topbar-in">
+    <a class="brand" href="#/${HOME[user.role]}"><span class="logo-tile">${ICON_BAG}</span>TripSync Business</a>
+    <nav class="nav" aria-label="Main">${nav.map(([k,l]) => `<a href="#/${k}" ${k===act?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
+    <div class="usermenu">
+      <button class="user-btn" data-act="menu" aria-haspopup="true" aria-expanded="false"><span class="avatar" aria-hidden="true">${user.initials}</span><span class="who"><b>${esc(user.name)}</b><small>${ROLE_LABEL[user.role]}</small></span></button>
+      <div class="menu" id="menu" hidden>
+        <div class="menu-id"><b>${esc(user.name)}</b><span>${esc(user.email)}</span><span>${ROLE_LABEL[user.role]} \u00b7 ${esc(user.dept)}${user.cc?' \u00b7 '+user.cc:''}</span></div>
+        <button data-act="reset">Reset demo data</button>
+        <button data-act="signout">Sign out</button>
+      </div>
+    </div></div></header><main id="main">${content}</main>`;
+}
+
+/* ---------- Wireframe 1: Login ---------- */
+function loginView(){
+  return `<div class="login-wrap"><div class="login-card">
+    <div class="login-hero"><div class="brand"><span class="logo-tile">${ICON_BAG}</span>TripSync Business</div>${PLANE}</div>
+    <form class="login-body" id="loginform" novalidate>
+      <h1>Welcome back!</h1><p class="lede">Sign in to access your account</p>
+      <p class="error" id="loginErr" role="alert" hidden></p>
+      ${fld('email','Work email', inp('email','email','','placeholder="Enter your work email" autocomplete="username"'))}
+      ${fld('password','Password', inp('password','password','','placeholder="Enter your password" autocomplete="current-password"'))}
+      <button class="btn dark" type="submit">Sign in</button>
+      <p class="login-links"><button class="btn-link" type="button" data-act="forgot">Forgot password?</button></p>
+      <div class="demo"><p>Prototype demo: choose a role to fill in the sign-in details. The password for every account is <b>${PASSWORD}</b>.</p>
+        <div class="demo-btns">
+          <button class="btn sm" type="button" data-act="demo" data-id="rebecca">Employee</button>
+          <button class="btn sm" type="button" data-act="demo" data-id="priya">Manager</button>
+          <button class="btn sm" type="button" data-act="demo" data-id="marcus">Coordinator</button>
+          <button class="btn sm" type="button" data-act="demo" data-id="helen">Finance</button>
+          <button class="btn sm" type="button" data-act="demo" data-id="omar">Analyst</button>
+        </div></div>
+    </form></div></div>`;
+}
+function doLogin(f){
+  const email = f.email.value.trim().toLowerCase(), pw = f.password.value, errs = {};
+  $('#loginErr').hidden = true;
+  if (!email) errs.email = 'Enter your work email.';
+  else if (!/^\S+@\S+\.\S+$/.test(email)) errs.email = 'Enter a valid email address, like name@company.com.';
+  if (!pw) errs.password = 'Enter your password.';
+  showErrors(f, errs);
+  if (Object.keys(errs).length) return;
+  const u = Object.values(USERS).find(x => x.demo && x.email === email);
+  if (!u || pw !== PASSWORD) { const e = $('#loginErr'); e.textContent = "That email and password don't match. Use one of the demo accounts below."; e.hidden = false; return; }
+  S.session = u.key; resetViews(); save(); go(HOME[u.role]);
+}
+
+/* ---------- Wireframe 1: Employee home dashboard ---------- */
+function homeView(user){
+  const mine = S.requests.filter(r => r.owner===user.key);
+  const waiting = mine.filter(r => r.status==='pending').length;
+  const attention = mine.filter(r => ['needs_correction','changes'].includes(r.status)).length;
+  const drafts = Object.keys(S.expenses).filter(id => tripById(id).owner===user.key && editable(S.expenses[id])).length;
+  const upcoming = userTrips(user).filter(t => t.end >= DEMO_TODAY && t.status!=='rejected').sort((a,b) => a.start.localeCompare(b.start));
+  return `<div class="page narrow">
+    <div class="page-head"><div><h1>Welcome back, ${esc(user.name.split(' ')[0])}</h1><p class="lede">${esc(user.dept)} \u00b7 ${user.cc} \u00b7 Reports to ${esc(user.manager)}</p></div>
+      <div class="actions-row"><a class="btn primary" href="#/new-request">New travel request</a><a class="btn" href="#/capture">Upload receipt</a></div></div>
+    <div class="tiles">
+      <a class="tile" href="#/requests"><b>${waiting}</b><span>Waiting on approval</span></a>
+      <a class="tile ${attention?'alert':''}" href="#/requests"><b>${attention}</b><span>Need your attention</span></a>
+      <a class="tile" href="#/expenses"><b>${drafts}</b><span>Expense reports to finish</span></a>
+    </div>
+    <h2 style="margin-bottom:12px">Upcoming trips</h2>
+    ${upcoming.length ? upcoming.map(t => `<div class="trip-row"><div><b>${esc(t.name)}</b><small>${t.id}</small></div><div>${esc(t.dest)}</div><div>${fmtRange(t.start,t.end)}</div><div class="trip-actions">${pill(t.status)}<a class="btn sm" href="#/trips/${t.id}">View trip</a></div></div>`).join('') : `<div class="empty">No upcoming trips. Start a travel request when you need one.</div>`}
+  </div>`;
+}
+
+/* ---------- Trips ---------- */
+function tripsView(user){
+  const isCoord = user.role==='coordinator';
+  const list = (isCoord ? S.trips : userTrips(user)).slice().sort((a,b) => b.start.localeCompare(a.start));
+  const needs = isCoord ? S.trips.filter(t => t.status==='approved' && !t.itinerary && t.end >= DEMO_TODAY).length : 0;
+  return `<div class="page">
+    <div class="page-head"><div><h1>${isCoord?'All trips':'My trips'}</h1><p class="lede">${isCoord?'Open a trip to review it, or edit the itinerary for approved trips.':'Itineraries, bookings and receipts for every trip in one place.'}</p></div>
+    ${isCoord?'':'<a class="btn primary" href="#/new-request">New travel request</a>'}</div>
+    ${needs ? `<div class="callout"><b>${needs} approved trip${needs===1?' needs':'s need'} an itinerary.</b> Open the editor to add flight, hotel and transportation details.</div>`:''}
+    ${list.map(t => `<div class="trip-row">
+      <div><b>${esc(t.name)}</b><small>${t.id}${isCoord?' \u00b7 '+esc(USERS[t.owner].name):''}</small></div>
+      <div>${esc(t.dest)}</div><div>${fmtRange(t.start,t.end)}</div>
+      <div class="trip-actions">${pill(t.status)}
+        <a class="btn sm" href="#/trips/${t.id}">View itinerary</a>
+        ${isCoord && t.status==='approved' ? `<a class="btn sm primary" href="#/itinerary/${t.id}">Edit itinerary</a>`:''}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ---------- Wireframe 5: Trip detail and itinerary (US03) ---------- */
+function tripDetailView(user, id){
+  const t = tripById(id);
+  const allowed = t && (user.role==='coordinator' || user.role==='finance' || user.role==='analyst' ||
+    (user.role==='employee' && t.owner===user.key) || (user.role==='manager' && t.cc===user.cc));
+  const back = {employee:['trips','My trips'],coordinator:['trips','All trips'],manager:['analytics','Department spending'],analyst:['analytics','Spending analytics'],finance:['finance','Finance review']}[user.role];
+  if (!t || !allowed) return `<div class="page"><div class="empty">${t?'You don\u2019t have permission to view this trip.':'We couldn\u2019t find that trip.'} <a href="#/${back[0]}">Back to ${back[1].toLowerCase()}</a></div></div>`;
+  const owner = USERS[t.owner], it = t.itinerary, isCoord = user.role==='coordinator', isEmp = user.role==='employee';
+  const rep = S.expenses[t.id];
+  const past = t.end < DEMO_TODAY;
+  const none = t.status!=='approved' ? 'Available once the trip is approved.' : (past ? 'No itinerary is on file for this trip.' : 'Not added yet. Your coordinator will add this once it is booked.');
+  const blank = txt => `<p class="pending-note">${txt}</p>`;
+  const receipts = rep && rep.items.length
+    ? rep.items.map(i => `<div class="rec-row"><div>${esc(i.merchant)}<small>${esc(i.category)} \u00b7 ${fmtDate(i.date)}${i.file?'':' \u00b7 No receipt attached'}</small></div><b>${money(i.amount)}</b></div>`).join('')
+      + `<div class="rec-row"><b>Total</b><b>${money(repTotal(rep))}</b></div>`
+    : blank('No receipts linked to this trip yet.');
+  return `<div class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/${back[0]}">${back[1]}</a><span>/</span><span>Itinerary</span></nav>
+    <div class="page-head"><h1>Trip detail and itinerary</h1><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted">Approval status</span>${pill(t.status,'lg')}</div></div>
+    <div class="meta-row"><span>${t.id}</span><i></i><span>${esc(t.name)}</span><i></i><span>${fmtRange(t.start,t.end)}</span></div>
+    <div class="cols">
+      <div>
+        <section class="card"><h2>Travel request</h2><dl class="kv">
+          <div><dt>Traveler</dt><dd>${esc(owner.name)}</dd></div><div><dt>Department</dt><dd>${esc(owner.dept)}</dd></div>
+          <div><dt>Destination</dt><dd>${esc(t.dest)}</dd></div><div><dt>Cost code</dt><dd>${t.cc}</dd></div>
+          <div><dt>Approval</dt><dd>${STATUS[t.status].label}</dd></div>${t.est!=null?`<div><dt>Approved estimate</dt><dd>${money(t.est)}</dd></div>`:''}</dl></section>
+        <section class="card"><h2>Linked receipts</h2>${receipts}
+          ${isEmp && rep ? `<p style="margin-top:12px"><a href="#/expenses/${t.id}">Open expense report</a></p>`:''}</section>
+      </div>
+      <div>
+        <section class="card"><h2>Flight details</h2>${it ? `<dl class="kv"><div><dt>Flight</dt><dd>${esc(it.flight)}</dd></div><div><dt>Departure</dt><dd>${fmtDT(it.departure)}</dd></div></dl>` : blank(none)}</section>
+        <section class="card"><h2>Hotel</h2>${it ? `<dl class="kv"><div><dt>Property</dt><dd>${esc(it.hotel)}</dd></div><div><dt>Confirmation</dt><dd>${esc(it.confirmation)}</dd></div></dl>` : blank(none)}</section>
+        <section class="card"><h2>Transportation</h2>${it ? `<p style="font-size:1.08rem;font-weight:600;color:var(--heading)">${esc(it.ground)}</p>` : blank(none)}</section>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:22px">${it&&it.updatedAt?`Itinerary last updated ${fmtDate(it.updatedAt)}. `:''}Itinerary changes never change the approval status.</p>
+    <p style="margin-top:12px">${isCoord ? (t.status==='approved' ? `<a class="btn primary" href="#/itinerary/${t.id}">Edit itinerary</a>`:'<span class="muted">Itineraries can be edited once a trip is approved.</span>') : (isEmp ? '<span class="muted">Your travel coordinator manages itinerary details. Contact them if something needs to change.</span>' : '')}</p>
+  </div>`;
+}
+
+/* ---------- Wireframe 2: New travel request form (UC-01, US01) ---------- */
+function newRequestView(user, id){
+  const req = id && reqById(id);
+  if (id && (!req || req.owner!==user.key || !['needs_correction','changes'].includes(req.status)))
+    return `<div class="page narrow"><div class="empty">That request can\u2019t be edited. <a href="#/requests">Back to requests</a></div></div>`;
+  const trip = req && tripById(req.tripId), c = req ? req.costs : {};
+  const n = k => (c[k] !== undefined ? c[k] : '');
+  const noteBox = req && req.status==='changes' && req.note ? `<div class="banner info"><b>${esc(USERS.priya.name)} asked for changes:</b> ${esc(req.note)}</div>` : '';
+  const num = (name,label) => fld(name, label, inp(name,'number',n(name),'min="0" step="0.01" inputmode="decimal"'));
+  return `<div class="page narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/home">Home</a><span>/</span><span>${req?'Correct request':'New travel request'}</span></nav>
+    <h1>${req?'Correct travel request':'New travel request'}</h1>
+    <p class="lede" style="margin-bottom:22px">Your details are filled in for you. Add the trip, then validate it against company travel policy.</p>
+    ${noteBox}
+    <form id="reqform" novalidate data-id="${req?req.id:''}">
+      <section class="card"><h2>Traveler</h2><div class="grid3">
+        ${fld('who','Name', inp('who','text',user.name,'readonly'))}
+        ${fld('dept','Department', inp('dept','text',user.dept,'readonly'))}
+        ${fld('mgr','Manager', inp('mgr','text',user.manager,'readonly'))}
+      </div></section>
+      <section class="card" style="margin-top:18px"><h2>Trip details</h2><div class="grid2">
+        ${fld('dest','Destination', inp('dest','text',trip?trip.dest:'','placeholder="Raleigh, NC"'), {cls:'span2'})}
+        ${fld('start','Departure date', inp('start','date',trip?trip.start:''))}
+        ${fld('end','Return date', inp('end','date',trip?trip.end:''))}
+        ${fld('purpose','Business purpose', `<textarea id="f-purpose" name="purpose" aria-describedby="err-purpose" placeholder="Why is this trip needed?">${esc(trip?trip.purpose:'')}</textarea>`, {cls:'span2'})}
+        ${fld('cc','Cost code', `<select id="f-cc" name="cc">${Object.keys(COST_CENTERS).map(k => `<option value="${k}" ${(trip?trip.cc:user.cc)===k?'selected':''}>${ccLabel(k)}</option>`).join('')}</select>`)}
+      </div></section>
+      <section class="card" style="margin-top:18px"><h2>Estimated expenses</h2><div class="grid4">
+        ${num('flight','Flights ($)')}${num('lodging','Lodging ($)')}${num('ground','Ground ($)')}${num('meals','Meals ($)')}
+      </div>
+      <div class="sumbox" id="reqPreview" aria-live="polite"></div>
+      <div class="form-actions"><a class="btn" href="#/${req?'requests':'home'}">Cancel</a><button class="btn primary" type="submit">Validate &amp; submit</button></div></section>
+    </form></div>`;
+}
+function readReq(f){
+  const num = n => Math.max(0, parseFloat(f[n].value) || 0);
+  return {trip:{dest:f.dest.value.trim(), start:f.start.value, end:f.end.value, purpose:f.purpose.value.trim(), cc:f.cc.value},
+          costs:{flight:num('flight'), lodging:num('lodging'), ground:num('ground'), meals:num('meals')}};
+}
+function updateReqPreview(){
+  const f = $('#reqform'); if (!f) return;
+  const r = readReq(f), c = checks(r, r.trip, DEMO_TODAY);
+  $('#reqPreview').innerHTML = `<div class="tot"><span>Estimated total</span><strong>${money(c.total)}</strong><span class="muted">${money(POLICY.budgetCap)} trip cap</span></div>${checkList(c)}<p class="mini">Per diem: ${money(POLICY.maxDailyMeal)} meals per day, ${money(POLICY.maxHotelNightly)} lodging per night. Book at least ${POLICY.minLeadDays} days ahead.</p>`;
+}
+function doReqSubmit(f){
+  const r = readReq(f), errs = {}, id = f.dataset.id;
+  if (!r.trip.dest) errs.dest = 'Enter the destination.';
+  if (!r.trip.start) errs.start = 'Choose a departure date.';
+  if (!r.trip.end) errs.end = 'Choose a return date.';
+  else if (r.trip.start && r.trip.end < r.trip.start) errs.end = 'The return date must be on or after the departure date.';
+  if (!r.trip.purpose) errs.purpose = 'Describe the business purpose.';
+  if (!(total({costs:r.costs}) > 0)) errs.flight = 'Enter at least one estimated expense.';
+  showErrors(f, errs);
+  if (Object.keys(errs).length) return;
+  const user = USERS[S.session], c = checks(r, r.trip, DEMO_TODAY), status = c.ok ? 'pending' : 'needs_correction';
+  let req = id && reqById(id), trip = req ? tripById(req.tripId) : null;
+  if (!trip) { trip = {id:'TS-'+(S.counters.trip++), owner:user.key, itinerary:null, est:null}; S.trips.push(trip); }
+  Object.assign(trip, {name:r.trip.dest.split(',')[0].trim()+' business trip', dest:r.trip.dest, start:r.trip.start, end:r.trip.end, purpose:r.trip.purpose, cc:r.trip.cc, status});
+  if (!req) { req = {id:trip.id, tripId:trip.id, owner:user.key}; S.requests.push(req); }
+  Object.assign(req, {costs:r.costs, cc:r.trip.cc, status, note:'', submitted:DEMO_TODAY});
+  save(); go('new-request/result/'+req.id);
+}
+
+/* ---------- Wireframe 3: Policy validation results and confirmation (UC-02) ---------- */
+function resultView(user, id){
+  const req = id && reqById(id), trip = req && tripById(req.tripId);
+  if (!req || req.owner!==user.key) return `<div class="page narrow"><div class="empty">We couldn\u2019t find that request. <a href="#/requests">Back to requests</a></div></div>`;
+  const c = checks(req, trip, DEMO_TODAY), ok = req.status==='pending';
+  const nFail = ['budget','lead','perdiem'].filter(k => !c[k].ok).length;
+  return `<div class="page narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/home">Home</a><span>/</span><span>Validation results</span></nav>
+    <h1>Validation results</h1>
+    <p class="lede" style="margin-bottom:22px">${esc(trip.dest)} \u00b7 ${fmtRange(trip.start,trip.end)} \u00b7 ${money(c.total)} estimated</p>
+    ${ok ? `<section class="card" style="border-color:var(--ok)"><div class="result-head">${pill('pending','lg')}<span class="muted">Sent to ${esc(user.manager)} for approval</span></div>
+        <p style="margin-top:14px" class="muted">Your reference ID</p><p class="big-ref">${req.id}</p>
+        <p>Your request passed all policy checks. You can follow its status from the Requests page.</p></section>`
+      : `<div class="banner bad" role="alert">Not submitted. ${nFail} policy check${nFail===1?'':'s'} failed. Correct the items in red, then validate again.</div>`}
+    <section class="card" style="margin-top:18px"><h2 style="margin-bottom:4px">Policy checks</h2>${policyRows(c)}</section>
+    <div class="form-actions">${ok ? `<a class="btn" href="#/home">Back to home</a><a class="btn primary" href="#/requests">View my requests</a>` : `<a class="btn" href="#/requests">Save and leave</a><a class="btn primary" href="#/new-request/${req.id}">Edit request</a>`}</div>
+  </div>`;
+}
+
+/* ---------- Requests (employee) ---------- */
+function reqSubtitle(trip){ const past = trip.end < DEMO_TODAY; return `<em>${past?'Past':'Upcoming'} trip: ${esc(trip.dest)}</em>`; }
+function requestCard(req, mode){
+  const trip = tripById(req.tripId), c = checks(req, trip, reqBase(req)), emp = USERS[req.owner];
+  const done = req.status==='approved' || req.status==='rejected';
+  const mgr = USERS.priya.name;
+  const noteHtml = (req.note && ['changes','rejected','approved'].includes(req.status)) ? `<p class="note"><b>${esc(mgr)}:</b> ${esc(req.note)}</p>` : '';
+  if (mode==='manager') {
+    return `<article class="req" aria-label="Travel request from ${esc(emp.name)}">
+      <div class="req-top"><h3>Travel request</h3>${pill(req.status)}</div>
+      <div class="req-sub">${reqSubtitle(trip)}<span class="muted">${fmtRange(trip.start,trip.end)}</span></div>
+      <p>Employee: ${esc(emp.name)} <span class="muted">\u00b7 ${esc(emp.dept)} \u00b7 ${req.cc}</span></p>
+      <div class="req-actions"><button class="btn sm" data-act="details" data-id="${req.id}" data-mode="details">Trip details</button><button class="btn sm" data-act="details" data-id="${req.id}" data-mode="costs">Estimated costs</button></div>
+      ${checkList(c)}
+      <div class="cbox"><label for="cm-${req.id}">Comments</label><textarea id="cm-${req.id}" placeholder="Optional for approvals. Required to reject or request changes."></textarea><p class="field-err" id="cmerr-${req.id}" hidden></p></div>
+      <div class="req-actions"><button class="btn good" data-act="approve" data-id="${req.id}">Approve</button><button class="btn danger" data-act="reject" data-id="${req.id}">Reject</button><button class="btn" data-act="change" data-id="${req.id}">Request changes</button></div>
+    </article>`;
+  }
+  let actions = '';
+  if (['needs_correction','changes'].includes(req.status)) actions = `<a class="btn primary sm" href="#/new-request/${req.id}">${req.status==='changes'?'Revise and resubmit':'Correct and resubmit'}</a>`;
+  else if (req.status==='approved') actions = `<a class="btn sm" href="#/trips/${trip.id}">View trip</a>`;
+  actions += ` <button class="btn sm" data-act="details" data-id="${req.id}" data-mode="both">View details</button>`;
+  const reasons = (req.status==='needs_correction') ? `<ul class="reasons">${['budget','lead','perdiem'].filter(k=>!c[k].ok).map(k => `<li>${esc(c[k].detail)} ${esc(c[k].fix)}</li>`).join('')}</ul>` : '';
+  return `<article class="req ${done?'done':''}" aria-label="Travel request ${req.id}, ${STATUS[req.status].label}">
+    <div class="req-top"><h3>Travel request</h3>${pill(req.status)}</div>
+    <div class="req-sub">${reqSubtitle(trip)}<span class="muted">${fmtRange(trip.start,trip.end)}</span></div>
+    <p class="req-line">${esc(trip.name)} \u00b7 ${money(total(req))} estimated \u00b7 Ref ${req.id}</p>
+    ${checkList(c)}${reasons}${noteHtml}
+    <div class="req-actions"><span class="spacer"></span>${actions}</div>
+  </article>`;
+}
+function requestsView(user){
+  const mine = S.requests.filter(r => r.owner===user.key);
+  const open = mine.filter(r => !['approved','rejected'].includes(r.status));
+  const closed = mine.filter(r => ['approved','rejected'].includes(r.status));
+  return `<div class="page narrow">
+    <div class="page-head"><div><h1>Pending requests</h1><p class="lede">Track what is waiting on approval and fix anything that was sent back.</p></div><a class="btn primary" href="#/new-request">New travel request</a></div>
+    <div class="stack">${open.length ? open.map(r=>requestCard(r,'employee')).join('') : `<div class="empty">Nothing is waiting on approval. Start a new travel request when you need one.</div>`}</div>
+    ${closed.length ? `<h2 class="section-title">Decided</h2><div class="stack">${closed.map(r=>requestCard(r,'employee')).join('')}</div>`:''}
+    <div class="foot-plane">${PLANE}</div></div>`;
+}
+
+/* ---------- Wireframe 4: Manager approval queue and review (UC-05, US02) ---------- */
+function reviewView(user){
+  const dept = S.requests.filter(r => USERS[r.owner].cc===user.cc);
+  const pend = dept.filter(r => r.status==='pending');
+  const reviewed = dept.filter(r => ['approved','rejected','changes'].includes(r.status));
+  return `<div class="page narrow">
+    <div class="page-head"><div><h1>Items to review</h1><p class="lede">${pend.length ? `${pend.length} request${pend.length===1?'':'s'} waiting for your decision.` : 'You are all caught up.'} Only requests that passed every policy check appear here.</p></div></div>
+    <div class="stack">${pend.length ? pend.map(r=>requestCard(r,'manager')).join('') : `<div class="empty">No requests are waiting. New submissions from your team will show up here.</div>`}</div>
+    ${reviewed.length ? `<h2 class="section-title">Reviewed</h2><div class="stack">${reviewed.map(r => { const trip=tripById(r.tripId); return `<div class="trip-row" style="grid-template-columns:1.4fr 1fr auto"><div><b>Travel request \u00b7 ${esc(trip.dest)}</b><small>${esc(USERS[r.owner].name)} \u00b7 ${r.id}</small></div><div>${fmtRange(trip.start,trip.end)}</div><div>${pill(r.status)}</div></div>`; }).join('')}</div>`:''}
+    <div class="foot-plane">${PLANE}</div></div>`;
+}
+function setStatus(req, status, note=''){
+  req.status = status; req.note = note; req.decidedOn = DEMO_TODAY;
+  const trip = tripById(req.tripId);
+  if (trip) { trip.status = status; if (status==='approved') trip.est = total(req); }
+  save();
+}
+function detailsModal(req, mode){
+  const trip = tripById(req.tripId), emp = USERS[req.owner], c = checks(req, trip, reqBase(req));
+  const details = `<dl class="kv" style="margin-top:8px">
+    <div><dt>Employee</dt><dd>${esc(emp.name)}</dd></div><div><dt>Department</dt><dd>${esc(emp.dept)}</dd></div>
+    <div><dt>Reference ID</dt><dd>${req.id}</dd></div><div><dt>Cost code</dt><dd>${req.cc}</dd></div>
+    <div><dt>Destination</dt><dd>${esc(trip.dest)}</dd></div><div><dt>Dates</dt><dd>${fmtRange(trip.start,trip.end)}</dd></div>
+    <div><dt>Submitted</dt><dd>${fmtDate(req.submitted)}</dd></div><div><dt>Trip length</dt><dd>${c.days} days, ${c.nights} nights</dd></div>
+    <div class="span2"><dt>Business purpose</dt><dd>${esc(trip.purpose || 'Not provided')}</dd></div></dl>`;
+  const costs = `<div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Item</th><th class="num">Estimate</th></tr></thead><tbody>
+    ${Object.entries(req.costs).map(([k,v]) => `<tr><td>${COST_LABELS[k]}</td><td class="num">${money(v)}</td></tr>`).join('')}
+    <tr><td><b>Total</b></td><td class="num"><b>${money(c.total)}</b></td></tr></tbody></table></div>
+    <div style="margin-top:12px">${policyRows(c)}</div>`;
+  const title = mode==='costs' ? 'Estimated costs' : mode==='details' ? 'Trip details' : 'Request details';
+  openModal(title, (mode==='costs'?'':details) + (mode==='details'?'':costs), true);
+}
+function decide(id, kind){
+  const req = reqById(id), box = $('#cm-'+id), err = $('#cmerr-'+id), note = box ? box.value.trim() : '';
+  if (kind!=='approved' && !note) { err.textContent = kind==='rejected' ? 'Add a comment explaining why this was rejected.' : 'Add a comment telling the employee what to change.'; err.hidden = false; box.setAttribute('aria-invalid','true'); box.focus(); return; }
+  setStatus(req, kind, note); render();
+  toast(kind==='approved' ? 'Travel request approved' : kind==='rejected' ? 'Travel request rejected' : 'Change request sent');
+}
+
+/* ---------- Wireframe 8: Expense report builder (UC-08, US06) ---------- */
+function submissionChecks(id){
+  const rep = S.expenses[id], trip = tripById(id), flags = reportFlags(id);
+  const missing = rep.items.filter(i => !i.file), incomplete = rep.items.filter(i => !i.date || !i.category || !(i.amount>0) || !i.desc);
+  const tot = repTotal(rep), over = tot > trip.est, flagged = rep.items.filter(i => flags[i.id]);
+  const rows = [
+    {s:rep.items.length?'ok':'bad', t:'Expense items', d:rep.items.length ? `${rep.items.length} item${rep.items.length===1?'':'s'} added.` : 'Add at least one expense item.'},
+    {s:missing.length?'bad':'ok', t:'Receipts', d:missing.length ? `Missing a receipt: ${missing.map(i=>i.desc).join(', ')}. Attach one from the receipt list above.` : 'Every item has a receipt attached.'},
+    {s:incomplete.length?'bad':'ok', t:'Required information', d:incomplete.length ? `${incomplete.length} item${incomplete.length===1?' is':'s are'} missing a date, category, description or amount.` : 'Every item has a date, category, description and amount.'},
+    {s:over?'bad':'ok', t:'Approved budget', d:over ? `Total ${money(tot)} is ${money(tot-trip.est)} over the approved ${money(trip.est)} budget.` : `Total ${money(tot)} is within the approved ${money(trip.est)} budget.`},
+    {s:flagged.length?'warn':'ok', t:'Per diem', d:flagged.length ? `${flagged.length} item${flagged.length===1?'':'s'} will be flagged for finance review. You can still submit.` : 'No per-diem exceptions found.'}
+  ];
+  return {rows, blocking: rows.some(r => r.s==='bad')};
+}
+const srow = r => `<div class="srow ${r.s}">${r.s==='ok'?ICON_CHECK:r.s==='bad'?ICON_X:ICON_WARN}<div><b>${r.t}</b><span class="sr"> ${r.s==='ok'?'passed':r.s==='bad'?'must be fixed':'warning'}</span><p>${esc(r.d)}</p></div></div>`;
+
+function expensesView(user, tripId){
+  const ids = Object.keys(S.expenses).filter(i => tripById(i).owner===user.key);
+  if (!ids.length) return `<div class="page narrow"><h1>Expense reports</h1><div class="empty" style="margin-top:22px">No expense reports yet. Capture a receipt to start one.</div></div>`;
+  const id = ids.includes(tripId) ? tripId : (ids.find(i => editable(S.expenses[i])) || ids[0]);
+  const trip = tripById(id), rep = S.expenses[id], ed = editable(rep);
+  const tot = repTotal(rep), remain = round2(trip.est - tot), over = remain < 0;
+  const sc = submissionChecks(id);
+  let banner = '';
+  if (rep.status==='submitted') banner = `<div class="banner ok">Submitted for finance review on ${fmtDate(rep.submittedOn)}. Report ID ${rep.id}. <button class="btn-link" data-act="withdraw" data-id="${id}" style="color:inherit;text-decoration:underline">Withdraw to edit</button></div>`;
+  else if (rep.status==='approved') banner = `<div class="banner ok">Approved by finance on ${fmtDate(rep.decidedOn)}. Report ID ${rep.id}. ${rep.sync ? (rep.sync.status==='SYNCED' ? `Posted to the financial system as ${esc(rep.sync.ref)}.` : rep.sync.status==='FAILED' ? 'Posting to the financial system is being retried by finance.' : 'Posting to the financial system now.') : ''}</div>`;
+  else if (rep.status==='returned') banner = `<div class="banner bad" role="alert"><b>Returned for correction.</b> ${esc(rep.financeNote)} Update the report, then submit it again.</div>`;
+  return `<div class="page narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/trips">My trips</a><span>/</span><span>Reports</span></nav>
+    <div class="page-head"><div><h1>Expense reports</h1><p class="lede">Review expenses and submit your report for finance review.</p></div></div>
+    <div class="tabs" role="navigation" aria-label="Choose a report">${ids.map(i => `<a class="tab" href="#/expenses/${i}" ${i===id?'aria-current="page"':''}>${esc(tripById(i).name)} ${repPill(S.expenses[i].status)}</a>`).join('')}</div>
+    ${banner}
+    <section class="card"><h2>Trip details</h2><dl class="kv kv3">
+      <div><dt>Trip name</dt><dd>${esc(trip.name)}</dd><small class="muted">${trip.id} \u00b7 ${STATUS[trip.status].label}</small></div>
+      <div><dt>Trip dates</dt><dd>${fmtRange(trip.start,trip.end)}</dd></div>
+      <div><dt>Approved travel budget</dt><dd>${money(trip.est)} USD</dd></div></dl>
+      <p class="mini" style="margin-top:12px">Report ID: ${rep.id ? rep.id : 'assigned when you submit'}</p></section>
+    <section class="card"><div class="page-head" style="margin-bottom:10px"><h2 style="margin:0">Expense items</h2>${ed?`<button class="btn" data-act="add-expense" data-id="${id}">+ Add expense item</button>`:''}</div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount (USD)</th>${ed?'<th><span class="sr">Actions</span></th>':''}</tr></thead><tbody>
+      ${rep.items.length ? rep.items.map(i => `<tr><td>${fmtDate(i.date)}</td><td>${esc(i.category)}</td><td>${esc(i.desc)}</td><td class="num">${money(i.amount)}</td>${ed?`<td class="num"><button class="btn-link" data-act="item-remove" data-id="${id}" data-item="${i.id}" aria-label="Remove ${esc(i.desc)}">Remove</button></td>`:''}</tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted)">No expense items yet. Add one from a receipt.</td></tr>`}
+      </tbody></table></div>
+      <p class="table-foot">${rep.items.length} expense item${rep.items.length===1?'':'s'} \u00b7 All amounts in USD</p></section>
+    <section class="card"><h2 style="margin-bottom:4px">Receipt attachments</h2><p class="muted" style="margin-bottom:14px">Each receipt is linked to its corresponding expense item.</p>
+      <div class="rows">${rep.items.map(i => `<div class="attach"><b>${esc(i.category.split(' / ')[0])} \u00b7 ${money(i.amount)}</b><span class="fn">${i.file?esc(i.file):'<span class="tag bad">No receipt attached</span>'}</span>${i.file?`<button class="btn-link" data-act="receipt-view" data-id="${id}" data-item="${i.id}">View</button>`:'<span></span>'}${ed?`<button class="btn sm" data-act="receipt-replace" data-id="${id}" data-item="${i.id}">${i.file?'Replace':'Attach'}</button>`:'<span></span>'}</div>`).join('') || '<p class="muted">No receipts attached yet.</p>'}</div></section>
+    ${ed ? `<section class="card" id="subChecks"><h2 style="margin-bottom:4px">Submission checks</h2><p class="muted" style="margin-bottom:6px">Fix anything marked as failed before you submit.</p>${sc.rows.map(srow).join('')}</section>`:''}
+    <section class="card"><h2>Budget summary</h2><div class="budget">
+      <div><span class="lbl">Approved budget</span><span class="val">${money(trip.est)} USD</span></div>
+      <div><span class="lbl">Expense total</span><span class="val">${money(tot)} USD</span></div>
+      <div class="remain ${over?'over':''}"><span class="lbl">${over?'Over budget by':'Remaining budget'}</span><span class="val">${money(Math.abs(remain))} USD</span></div></div>
+      ${ed?`<div class="form-actions"><button class="btn" data-act="save-draft">Save draft</button><button class="btn primary" data-act="submit-report" data-id="${id}">Submit expense report</button></div>`:''}</section>
+  </div>`;
+}
+function receiptMock(o){
+  const lines = o.lines && o.lines.length ? o.lines : [[o.item || o.desc || 'Purchase', o.amount]];
+  const tax = o.tax || 0;
+  return `<div class="receipt ${o.lg?'lg':''}"><h4>${esc(o.merchant)}</h4><p class="sub">Payment receipt</p><hr><p>Receipt # ${esc(o.no)}<br>Date: ${fmtDate(o.date)}</p>
+    <div style="margin-top:12px">${lines.map(l => `<div class="rl"><span>${esc(l[0])}</span><span>${money(l[1])}</span></div>`).join('')}${tax?`<div class="rl"><span>Tax</span><span>${money(tax)}</span></div>`:''}</div><hr>
+    <div class="rl"><b>Total (${esc(o.currency||'USD')})</b><b>${money(o.amount)}</b></div><p class="thanks">Thank you</p></div>`;
+}
+function itemReceiptHTML(item, lg){
+  if (BLOBS[item.id]) return `<img src="${BLOBS[item.id]}" alt="Uploaded receipt ${esc(item.file)}">`;
+  return receiptMock({merchant:item.merchant, no:item.no||'\u2014', date:item.date, item:item.desc, lines:item.lines, tax:item.tax, amount:item.amount, lg});
+}
+
+/* ---------- Wireframe 7: Receipt capture and OCR verification (UC-07, US05) ---------- */
+function eligibleTrips(user){
+  return userTrips(user).filter(t => t.status==='approved' && t.start <= DEMO_TODAY && (!S.expenses[t.id] || editable(S.expenses[t.id])));
+}
+function captureReset(tripId){ CAP = {tripId, mode:'empty', name:'', sample:null, blob:null, ocr:null}; }
+function lineRow(d='', a=''){ return `<div class="line"><input name="ld" type="text" value="${esc(d)}" placeholder="Description" aria-label="Line item description"><input name="la" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(a)}" placeholder="0.00" aria-label="Line item amount"><button type="button" class="x" data-act="line-remove" aria-label="Remove line item">\u00d7</button></div>`; }
+function captureView(user, tripId){
+  const elig = eligibleTrips(user);
+  if (!elig.length) return `<div class="page narrow"><div class="empty">Every expense report is submitted, or no completed trips need receipts. Open <a href="#/expenses">Expenses</a> to withdraw a report and add more.</div></div>`;
+  if (!CAP || (tripId && CAP.tripId !== tripId)) captureReset(elig.find(t => t.id===tripId) ? tripId : elig[0].id);
+  const tid = elig.find(t => t.id===CAP.tripId) ? CAP.tripId : elig[0].id;
+  return `<div class="page narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/trips">My trips</a><span>/</span><a href="#/expenses/${tid}">Receipts</a><span>/</span><span>Capture receipt</span></nav>
+    <h1>Capture receipt</h1><p class="lede" style="margin-bottom:22px">Upload a receipt and verify the extracted transaction details.</p>
+    <section class="card"><h2>Upload a receipt</h2>
+      <div class="upload"><div><strong id="capName">No receipt selected</strong><span class="muted" id="capHint">JPG, PNG or PDF \u00b7 Up to 10 MB</span></div>
+        <div class="upload-actions"><button class="btn-link" type="button" data-act="cap-sample">Try a sample receipt</button><button class="btn-link" type="button" data-act="cap-fail">Try an unreadable receipt</button><button class="btn primary" type="button" data-act="cap-pick">Upload receipt</button></div>
+        <input type="file" id="capFile" hidden accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></div>
+      <p class="error" id="capErr" role="alert" hidden style="margin:-8px 0 16px"></p>
+      <form id="capform" novalidate>
+        <div class="split"><div><h2 style="margin-bottom:0">Receipt preview</h2><div class="preview empty" id="capPreview">Upload a receipt to see it here, or <button class="btn-link" type="button" data-act="cap-manual">enter the details manually</button>.</div>
+            <div id="capOcr" class="mini" style="margin-top:8px"></div></div>
+          <div><h2 style="margin-bottom:4px">Extracted details</h2><p class="muted" style="margin-bottom:14px">Review and edit the details before saving.</p>
+            <div class="grid2">
+              ${fld('merchant','Vendor *', inp('merchant','text'), {cls:'span2'})}
+              ${fld('date','Transaction date *', inp('date','date'))}
+              ${fld('currency','Currency *', `<select id="f-currency" name="currency">${Object.keys(RATES).map(c=>`<option>${c}</option>`).join('')}</select>`)}
+              ${fld('category','Expense category', `<select id="f-category" name="category">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select>`)}
+              <div class="field span2" data-f="lines"><label>Line items *</label><div class="lines" id="capLines">${lineRow()}</div>
+                <div><button class="btn-link" type="button" data-act="line-add">+ Add line item</button></div><p class="field-err" id="err-lines" hidden></p></div>
+              ${fld('tax','Taxes', inp('tax','number','','min="0" step="0.01" inputmode="decimal" placeholder="0.00"'))}
+              <div class="field"><label>Total</label><div class="total-line" style="margin:0;padding:0;border:0"><strong id="capTotal">$0.00</strong></div><p class="hint" id="capConv"></p></div>
+            </div></div></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
+        ${fld('trip','Business trip *', `<select id="f-trip" name="trip" aria-describedby="hint-trip err-trip">${elig.map(t => `<option value="${t.id}" ${t.id===tid?'selected':''}>${t.id} \u2014 ${esc(t.name)} (${fmtRange(t.start,t.end)})</option>`).join('')}</select>`, {hint:'Pick the trip this receipt belongs to. We suggest one when the receipt date falls within a trip.'})}
+        <div class="form-actions"><button class="btn" type="button" data-act="cap-cancel">Cancel</button><button class="btn primary" type="submit">Confirm &amp; save expense</button></div>
+      </form></section></div>`;
+}
+function capErr(msg){ const e = $('#capErr'); e.textContent = msg; e.hidden = !msg; }
+function capRead(){
+  const f = $('#capform');
+  const lines = [...f.querySelectorAll('.line')].map(r => [r.querySelector('[name=ld]').value.trim(), parseFloat(r.querySelector('[name=la]').value) || 0]).filter(l => l[0] || l[1]);
+  const tax = Math.max(0, parseFloat(f.tax.value) || 0);
+  return {lines, tax, subtotal: round2(sum(lines.map(l => l[1]))), amount: round2(sum(lines.map(l => l[1])) + tax)};
+}
+function capTotals(){
+  const f = $('#capform'); if (!f) return;
+  const r = capRead(), cur = f.currency.value;
+  $('#capTotal').textContent = money(r.amount) + (cur==='USD' ? '' : ' ' + cur);
+  $('#capConv').textContent = (cur !== 'USD' && r.amount > 0) ? `\u2248 ${money(r.amount*RATES[cur])} USD at the demo rate` : '';
+}
+function capPreviewBox(mode, html){ const pv = $('#capPreview'); pv.className = 'preview' + (mode==='empty'||mode==='busy' ? ' ' + mode : ''); pv.innerHTML = html; }
+function capSetLines(lines){ $('#capLines').innerHTML = (lines.length ? lines : [['','']]).map(l => lineRow(l[0], l[1])).join(''); }
+function capIngest(file, forceFail){
+  capErr('');
+  if (file) {
+    if (!/\.(jpe?g|png|pdf)$/i.test(file.name)) return capErr('That file type isn\u2019t supported. Upload a JPG, PNG or PDF.');
+    if (file.size > 10*1024*1024) return capErr('That file is over 10 MB. Upload a smaller file.');
+  }
+  const name = file ? file.name : (forceFail ? 'blurry-receipt.jpg' : 'sample-receipt.jpg');
+  $('#capName').textContent = name; $('#capHint').textContent = 'Reading receipt\u2026'; $('#capOcr').textContent = '';
+  capPreviewBox('busy', '<span><span class="spinner"></span>Reading receipt\u2026</span>');
+  setTimeout(() => {
+    const f = $('#capform'); if (!f) return;
+    const fail = forceFail || (file && /blur|unreadable|bad|dark/i.test(file.name));
+    CAP.name = name; CAP.blob = (file && file.type.startsWith('image/')) ? URL.createObjectURL(file) : null;
+    if (fail) {
+      CAP.mode = 'failed'; CAP.sample = null; CAP.ocr = null;
+      $('#capHint').textContent = 'We couldn\u2019t read this file';
+      capPreviewBox('failed', `<div class="fail" role="alert"><b>We couldn\u2019t read this receipt.</b><p>The image is too blurry to read the vendor and total. Upload a clearer photo, or enter the details yourself.</p><div class="req-actions"><button class="btn primary sm" type="button" data-act="cap-pick">Upload a clearer image</button><button class="btn sm" type="button" data-act="cap-manual">Enter details manually</button></div></div>`);
+      return;
+    }
+    const s = SAMPLES[SAMPLE_I++ % SAMPLES.length];
+    CAP.mode = 'ok'; CAP.sample = s; CAP.ocr = s.ocr;
+    f.merchant.value = s.merchant; f.date.value = s.date; f.currency.value = 'USD'; f.category.value = s.cat; f.tax.value = s.tax;
+    capSetLines(s.lines); capTotals();
+    const amount = round2(sum(s.lines.map(l => l[1])) + s.tax);
+    capPreviewBox('ok', CAP.blob ? `<img src="${CAP.blob}" alt="Uploaded receipt preview">` : receiptMock({merchant:s.merchant,no:s.no,date:s.date,lines:s.lines,tax:s.tax,amount}));
+    $('#capHint').textContent = (file ? `${(file.size/1024).toFixed(0)} KB` : 'Sample receipt') + ' \u00b7 Prototype: extracted values are sample data';
+    $('#capOcr').innerHTML = `OCR confidence: <b>${s.ocr}%</b>${s.ocr<90?' \u00b7 Please check the amounts carefully.':''}`;
+    const tr = eligibleTrips(USERS[S.session]).find(t => s.date >= t.start && s.date <= t.end);
+    if (tr) { f.trip.value = tr.id; $('#hint-trip').textContent = `Suggested ${tr.id} because the receipt date falls within ${fmtRange(tr.start,tr.end)}.`; }
+    showErrors(f, {});
+  }, 900);
+}
+function capManual(){
+  if (CAP.mode==='failed') { CAP.name = ''; CAP.blob = null; $('#capName').textContent = 'No receipt selected'; }
+  CAP.mode = 'manual'; capErr('');
+  $('#capHint').textContent = CAP.name ? CAP.name + ' \u00b7 Entering details manually' : 'Entering details manually';
+  capPreviewBox('empty', `<div class="fail"><b style="color:var(--heading)">Manual entry</b><p>No readable receipt is attached. You can still save the expense, but finance will see it as missing a receipt until you attach one.</p><div class="req-actions"><button class="btn sm" type="button" data-act="cap-pick">Upload a receipt</button></div></div>`);
+  $('#capOcr').textContent = '';
+}
+function doCapSave(f){
+  const errs = {};
+  if (CAP.mode==='empty') { capErr('Upload a receipt, or choose \u201cEnter details manually\u201d.'); return; }
+  if (CAP.mode==='busy') return;
+  capErr('');
+  const r = capRead(), trip = tripById(f.trip.value);
+  if (!f.merchant.value.trim()) errs.merchant = 'Enter the vendor name.';
+  if (!f.date.value) errs.date = 'Choose the transaction date.';
+  if (!r.lines.length || !(r.amount > 0)) errs.lines = 'Add at least one line item with an amount.';
+  if (!trip) errs.trip = 'Choose the trip this receipt belongs to.';
+  showErrors(f, errs);
+  if (Object.keys(errs).length) return;
+  if (!S.expenses[trip.id]) S.expenses[trip.id] = {id:null,status:'draft',submittedOn:null,decidedOn:null,financeNote:'',sync:null,items:[]};
+  const cur = f.currency.value, usd = round2(r.amount * RATES[cur]), merchant = f.merchant.value.trim();
+  const id = 'e' + (S.counters.item++);
+  const first = r.lines[0][0] || merchant;
+  S.expenses[trip.id].items.push({id, date:f.date.value, category:f.category.value, merchant, no:CAP.sample?CAP.sample.no:'\u2014',
+    desc: r.lines.length>1 ? `${first} and ${r.lines.length-1} more, ${merchant}` : `${first}, ${merchant}`, amount:usd, file:CAP.name||'', ocr:CAP.ocr,
+    lines:r.lines, tax:r.tax, ...(cur!=='USD'?{orig:`${r.amount} ${cur}`}:{})});
+  if (CAP.blob) BLOBS[id] = CAP.blob;
+  save(); const tid = trip.id; CAP = null; go('expenses/'+tid);
+  toast(S.expenses[tid].items.slice(-1)[0].file ? 'Expense saved' : 'Expense saved without a receipt');
+}
+
+/* ---------- Wireframe 6: Coordinator itinerary editor (US04) ---------- */
+function itineraryView(user, tripId){
+  const approved = S.trips.filter(t => t.status==='approved' && t.end >= '2026-11-01');
+  const t = approved.find(x => x.id===tripId) || approved.find(x => !x.itinerary && x.end >= DEMO_TODAY) || approved[0];
+  if (!t) return `<div class="page narrow"><h1>Coordinator itinerary editor</h1><div class="empty" style="margin-top:22px">No trips are approved yet. Approved trips will appear here.</div></div>`;
+  const it = t.itinerary || {}, owner = USERS[t.owner];
+  const flash = FLASH && FLASH.itin===t.id ? `<div class="banner ok">Itinerary saved for ${t.id}. ${esc(owner.name)} can see it on the trip page. <a href="#/trips/${t.id}">View trip</a></div>` : '';
+  FLASH = null;
+  return `<div class="page narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#/trips">All trips</a><span>/</span><span>Itinerary</span></nav>
+    <h1>Coordinator itinerary editor</h1><p class="lede" style="margin-bottom:22px">Update arrangements for an approved trip. Required fields are marked *.</p>
+    ${flash}<div class="banner bad" id="itinSummary" role="alert" hidden></div>
+    <form class="card" id="itinform" data-trip="${t.id}" novalidate>
+      <h2>Select an approved trip</h2>
+      ${fld('trip','Approved trip *', `<select id="f-trip" name="trip">${approved.map(a=>`<option value="${a.id}" ${a.id===t.id?'selected':''}>${a.id} \u2014 ${esc(a.name)} (Approved)</option>`).join('')}</select>`)}
+      <h2 style="margin:26px 0 14px">Flight details</h2><div class="grid2">
+        ${fld('flight','Airline and flight *', inp('flight','text',it.flight||'','placeholder="Delta DL 1432"'))}
+        ${fld('departure','Departure date and time *', inp('departure','datetime-local',it.departure||''))}</div>
+      <h2 style="margin:26px 0 14px">Hotel and transportation</h2><div class="grid3">
+        ${fld('hotel','Hotel name *', inp('hotel','text',it.hotel||'','placeholder="Harbor Hotel Boston"'))}
+        ${fld('confirmation','Confirmation number *', inp('confirmation','text',it.confirmation||'','placeholder="HHB-83251"'))}
+        ${fld('ground','Ground transportation *', inp('ground','text',it.ground||'','placeholder="Airport shuttle reserved"'))}</div>
+      <div class="form-actions"><button class="btn primary" type="submit">Save itinerary</button></div>
+    </form></div>`;
+}
+function doItinSave(f){
+  const t = tripById(f.dataset.trip), errs = {};
+  const labels = {flight:'Airline and flight',departure:'Departure date and time',hotel:'Hotel name',confirmation:'Confirmation number',ground:'Ground transportation'};
+  const val = {}; Object.keys(labels).forEach(k => { val[k] = f[k].value.trim(); if (!val[k]) errs[k] = `Enter ${labels[k].toLowerCase()}.`; });
+  const n = Object.keys(errs).length, sm = $('#itinSummary');
+  if (n) { sm.textContent = `${n} required field${n===1?' is':'s are'} missing: ${Object.keys(errs).map(k=>labels[k]).join(', ')}. Add ${n===1?'it':'them'} before saving.`; sm.hidden = false; showErrors(f, errs); return; }
+  sm.hidden = true; showErrors(f, {});
+  val.updatedAt = DEMO_TODAY; t.itinerary = val; save(); FLASH = {itin:t.id}; render(); toast('Itinerary saved');
+}
+
+/* ---------- Wireframe 9: Finance audit split pane and ERP sync queue (US07, US08, UC-09) ---------- */
+const ocrTone = n => n >= 90 ? '' : n >= 80 ? 'warn' : 'bad';
+function finItem(rep){ return rep.items.find(i => i.id===FIN.item) || rep.items.find(i => reportFlags(FIN.report)[i.id]) || rep.items[0]; }
+function financeView(user){
+  const all = Object.entries(S.expenses).filter(([id,r]) => r.id && r.status!=='draft');
+  const waiting = all.filter(([id,r]) => r.status==='submitted');
+  if (!FIN.report || !S.expenses[FIN.report] || !S.expenses[FIN.report].id || S.expenses[FIN.report].status==='draft') { FIN.report = waiting.length ? waiting[0][0] : (all[0] ? all[0][0] : null); FIN.item = null; }
+  const syncRank = s => ({FAILED:0,IN_PROGRESS:1,SYNCED:2})[s]; const syncs = Object.entries(S.expenses).filter(([id,r]) => r.sync).sort((a,b) => syncRank(a[1].sync.status) - syncRank(b[1].sync.status));
+  let pane = `<div class="empty">No reports are waiting for review.</div>`;
+  if (FIN.report) {
+    const id = FIN.report, rep = S.expenses[id], trip = tripById(id), emp = USERS[trip.owner], flags = reportFlags(id);
+    const tot = repTotal(rep), over = tot > trip.est, pct = Math.min(100, Math.round(tot / trip.est * 100));
+    const item = finItem(rep); FIN.item = item.id;
+    const gl = item.gl || GL_BY_CAT[item.category], flag = flags[item.id];
+    const conf = item.ocr == null ? null : item.ocr;
+    const canDecide = rep.status==='submitted';
+    pane = `<div class="pane">
+      <section class="card"><div class="page-head" style="margin-bottom:6px"><div><h2 style="margin:0">${rep.id}</h2><p class="muted">${esc(emp.name)} \u00b7 ${esc(trip.name)} \u00b7 ${ccLabel(trip.cc)}</p></div>${repPill(rep.status)}</div>
+        <div class="variance"><div class="vbar ${over?'over':''}" role="img" aria-label="Claimed ${money(tot)} of ${money(trip.est)} approved"><i style="width:${pct}%"></i></div>
+          <div class="vlegend"><span>Approved budget <b>${money(trip.est)}</b></span><span>Claimed <b>${money(tot)}</b></span><span class="${over?'pos':'neg'}">${over?'Over by '+money(tot-trip.est):'Within budget by '+money(trip.est-tot)}</span></div></div>
+        <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Item</th><th>Category</th><th class="num">Amount</th><th>Flags</th></tr></thead><tbody>
+          ${rep.items.map(i => `<tr class="${i.id===item.id?'sel':''}"><td><button class="rowbtn" data-act="fin-item" data-id="${i.id}" ${i.id===item.id?'aria-current="true"':''}>${esc(i.desc)}</button></td><td>${esc(i.category)}</td><td class="num">${money(i.amount)}</td><td>${flags[i.id]?'<span class="tag">Per diem</span>':''}${(i.ocr!=null&&i.ocr<80)?' <span class="tag bad">Low OCR</span>':''}${!i.file?' <span class="tag bad">No receipt</span>':''}</td></tr>`).join('')}
+        </tbody></table></div>
+        ${canDecide ? `<div class="form-actions"><button class="btn" data-act="fin-return" data-id="${id}">Return for correction</button><button class="btn primary" data-act="fin-approve" data-id="${id}">Approve report</button></div>`
+          : `<p class="mini" style="margin-top:14px">${rep.status==='approved'?'Approved on '+fmtDate(rep.decidedOn)+'.':'Returned for correction. Audit notes: '+esc(rep.financeNote)}</p>`}
+      </section>
+      <section class="card"><h2>Receipt</h2>
+        <div class="preview" style="min-height:300px;margin-top:0">${item.file ? itemReceiptHTML(item, true) : '<p class="muted">No receipt attached to this item.</p>'}</div>
+        <dl class="kv" style="margin-top:16px"><div><dt>OCR confidence</dt><dd>${conf==null?'Not scanned':conf+'%'}</dd>${conf==null?'':`<div class="ocr ${ocrTone(conf)}"><div class="vbar"><i style="width:${conf}%"></i></div></div>`}</div>
+          <div><dt>Entered amount</dt><dd>${money(item.amount)}</dd></div></dl>
+        <div style="margin-top:16px">${fld('gl','GL account mapping', `<select id="f-gl" data-act-change="gl" data-item="${item.id}" ${canDecide?'':'disabled'}>${GL.map(g => `<option value="${g[0]}" ${g[0]===gl?'selected':''}>${g[0]} \u00b7 ${g[1]}</option>`).join('')}</select>`)}</div>
+        ${flag ? `<div class="banner bad" style="margin:16px 0 0"><b>Per-diem flag.</b> ${esc(flag)}</div>` : ''}
+      </section></div>`;
+  }
+  return `<div class="page">
+    <div class="page-head"><div><h1>Finance review</h1><p class="lede">Check each report against its receipts, then approve it for the financial system or return it for correction.</p></div></div>
+    ${waiting.length ? `<div class="queue" role="group" aria-label="Reports waiting for review">${waiting.map(([id,r]) => { const t = tripById(id); return `<button class="qchip" data-act="fin-report" data-id="${id}" aria-pressed="${id===FIN.report}"><b>${r.id}</b><small>${esc(USERS[t.owner].name)} \u00b7 ${money(repTotal(r))}</small></button>`; }).join('')}</div>` : ''}
+    ${pane}
+    <section class="card" style="margin-top:18px"><h2 style="margin-bottom:4px">Financial system sync</h2><p class="muted" style="margin-bottom:12px">Approved reports are sent to SAP. Retrying a failed transfer reuses the original report ID and idempotency key, so it can\u2019t create a duplicate ledger entry.</p>
+      <div class="table-wrap"><table><thead><tr><th>Report</th><th class="num">Amount</th><th>ERP reference</th><th>Status</th><th>Retries</th><th>Action</th></tr></thead><tbody>
+      ${syncs.length ? syncs.map(([id,r]) => { const t = tripById(id), sy = r.sync, failed = sy.status==='FAILED';
+        return `<tr class="${failed?'failed':''}"><td><b>${r.id}</b><br><span class="mini">${esc(USERS[t.owner].name)}</span><br><span class="mono">${sy.key}</span></td><td class="num">${money(repTotal(r))}</td>
+          <td>${sy.ref?esc(sy.ref):'\u2014'}${failed?`<br><span class="diag">${esc(sy.error)}<br>${esc(sy.at)}</span>`:''}</td>
+          <td><span class="tag ${sy.status==='SYNCED'?'ok':failed?'bad':''}">${sy.status==='IN_PROGRESS'?'In progress':sy.status==='SYNCED'?'Synced':'Failed'}</span></td><td>${sy.retries}</td>
+          <td>${failed?`<button class="btn sm primary" data-act="retry" data-id="${id}">Retry (idempotent)</button>`:''}</td></tr>`; }).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Nothing has been sent yet. Approve a report to start a sync.</td></tr>`}
+      </tbody></table></div></section>
+  </div>`;
+}
+function startSync(id, isRetry){
+  const rep = S.expenses[id];
+  if (!rep.sync) rep.sync = {status:'IN_PROGRESS',ref:'',key:idemKey(rep.id),retries:0,error:'',at:''};
+  rep.sync.status = 'IN_PROGRESS'; rep.sync.error = ''; save(); render();
+  setTimeout(() => {
+    rep.sync.status = 'SYNCED';
+    rep.sync.ref = rep.id==='EXP-2026-0840' ? 'SAP-GL-9948210' : 'SAP-GL-99' + String(parseInt(rep.sync.key.slice(-8),16) % 100000).padStart(5,'0');
+    if (isRetry) rep.sync.retries++;
+    save(); if (route()[0]==='finance') render();
+  }, 1300);
+}
+function returnModal(id){
+  openModal('Return for correction', `<form id="returnform" data-id="${id}" novalidate><p class="muted">The report leaves the sync queue and goes back to the employee with your notes.</p>
+    <div style="margin-top:14px">${fld('note','Audit notes (required)', '<textarea id="f-note" name="note" aria-describedby="err-note" placeholder="What does the employee need to fix?"></textarea>')}</div>
+    <div class="form-actions"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Return report</button></div></form>`);
+}
+function doReturn(f){
+  const note = f.note.value.trim();
+  if (!note) { showErrors(f, {note:'Add audit notes so the employee knows what to fix.'}); return; }
+  const rep = S.expenses[f.dataset.id]; rep.status = 'returned'; rep.financeNote = note; rep.decidedOn = DEMO_TODAY; save(); closeModal(); FIN.item = null; render(); toast(`${rep.id} returned for correction`);
+}
+
+/* ---------- Wireframe 10: Spending analytics with RBAC scoping (US09, US10) ---------- */
+function analyticsRows(user){
+  let trips = S.trips.filter(t => t.status==='approved' && t.est!=null);
+  if (user.role==='manager') trips = trips.filter(t => t.cc===user.cc);
+  const f = ANF;
+  trips = trips.filter(t => t.start >= f.from && t.start <= f.to &&
+    (!f.dept || COST_CENTERS[t.cc].dept===f.dept) && (!f.cc || t.cc===f.cc) && (!f.emp || t.owner===f.emp) && (!f.trip || t.id===f.trip));
+  return trips.map(t => ({t, est:t.est, act: S.expenses[t.id] ? repTotal(S.expenses[t.id]) : 0}));
+}
+function analyticsView(user){
+  const mgr = user.role==='manager';
+  if (mgr) { ANF.dept = user.dept; if (ANF.cc && ANF.cc!==user.cc) ANF.cc = ''; }
+  const scoped = S.trips.filter(t => t.status==='approved' && t.est!=null && (!mgr || t.cc===user.cc));
+  const emps = [...new Set(scoped.map(t => t.owner))];
+  const ccs = mgr ? [user.cc] : Object.keys(COST_CENTERS);
+  const opt = (v,l,sel) => `<option value="${v}" ${sel===v?'selected':''}>${esc(l)}</option>`;
+  return `<div class="page">
+    <div class="page-head"><div><h1>${mgr?'Department spending':'Spending analytics'}</h1><p class="lede">Approved estimates and actual recorded expenses are shown separately so you can see where the travel budget goes.</p></div></div>
+    <form class="card" id="anfilters" onsubmit="return false">
+      <div class="filters">
+        ${fld('from','From', inp('from','date',ANF.from))}
+        ${fld('to','To', inp('to','date',ANF.to))}
+        ${fld('dept','Department', `<select id="f-dept" name="dept" ${mgr?'disabled':''}>${mgr?opt(user.dept,user.dept,user.dept):opt('','All departments',ANF.dept)+DEPTS.map(d=>opt(d,d,ANF.dept)).join('')}</select>`)}
+        ${fld('cc','Cost code', `<select id="f-cc" name="cc">${mgr?'':opt('','All cost codes',ANF.cc)}${ccs.map(c=>opt(c,ccLabel(c),ANF.cc)).join('')}</select>`)}
+        ${fld('emp','Employee', `<select id="f-emp" name="emp">${opt('','All employees',ANF.emp)}${emps.map(e=>opt(e,USERS[e].name,ANF.emp)).join('')}</select>`)}
+      </div>
+      <div class="filters" style="margin-top:14px;grid-template-columns:2fr 1fr">
+        ${fld('trip','Trip', `<select id="f-trip" name="trip">${opt('','All trips',ANF.trip)}${scoped.map(t=>opt(t.id,t.id+' \u2014 '+t.name,ANF.trip)).join('')}</select>`)}
+        <div class="field" style="align-content:end"><button class="btn" type="button" data-act="an-reset">Reset filters</button></div>
+      </div>
+      ${mgr?`<p class="lockrow">${ICON_LOCK}<span>Your view is limited to ${esc(user.dept)} (${user.cc}) by your permissions. The department filter is locked.</span></p>`:''}
+    </form>
+    <div id="anResults">${analyticsResults(user)}</div></div>`;
+}
+function analyticsResults(user){
+  const rows = analyticsRows(user);
+  const started = rows.filter(r => r.t.start <= DEMO_TODAY);
+  const est = round2(sum(rows.map(r => r.est))), act = round2(sum(rows.map(r => r.act))), diff = round2(sum(started.map(r => r.act)) - sum(started.map(r => r.est)));
+  const byDept = {}; rows.forEach(r => { const d = COST_CENTERS[r.t.cc].dept; (byDept[d] = byDept[d] || {est:0,act:0}); byDept[d].est += r.est; byDept[d].act += r.act; });
+  const depts = Object.keys(byDept).sort(), max = Math.max(1, ...depts.map(d => Math.max(byDept[d].est, byDept[d].act)));
+  const w = v => Math.max(1, Math.round(v / max * 100));
+  return `<div class="kpis">
+      <div class="kpi est"><span>Approved estimates</span><b>${money(est)}</b><small>${rows.length} approved trip${rows.length===1?'':'s'}</small></div>
+      <div class="kpi act"><span>Actual recorded expenses</span><b>${money(act)}</b><small>From expense reports</small></div>
+      <div class="kpi ${diff>0?'over':'under'}"><span>Actual minus estimate</span><b>${diff>0?'+':''}${money(diff)}</b><small>${started.length} trip${started.length===1?'':'s'} already taken</small></div>
+      <div class="kpi"><span>Trips in view</span><b>${rows.length}</b><small>Matching your filters</small></div></div>
+    <section class="card"><h2>Estimated vs actual by department</h2>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Approved estimate</span><span><i style="background:var(--teal)"></i>Actual expenses</span></div>
+      ${depts.length ? depts.map(d => `<div class="crow"><b>${esc(d)}</b><div class="cbars"><div class="cb est"><i style="width:${w(byDept[d].est)}%"></i><span>${money(byDept[d].est)} estimated</span></div><div class="cb act"><i style="width:${w(byDept[d].act)}%"></i><span>${money(byDept[d].act)} actual</span></div></div></div>`).join('') : '<p class="muted">No trips match these filters.</p>'}
+    </section>
+    <section class="card" style="margin-top:18px"><h2>Trips included in these totals</h2><div class="table-wrap"><table><thead><tr><th>Trip</th><th>Employee</th><th>Cost code</th><th>Dates</th><th class="num">Estimate</th><th class="num">Actual</th><th class="num">Difference</th></tr></thead><tbody>
+      ${rows.length ? rows.map(r => { const up = r.t.start > DEMO_TODAY, d = round2(r.act - r.est); return `<tr><td><a href="#/trips/${r.t.id}">${esc(r.t.name)}</a><br><span class="mini">${r.t.id}</span></td><td>${esc(USERS[r.t.owner].name)}</td><td class="nowrap">${r.t.cc}</td><td class="nowrap">${fmtRange(r.t.start,r.t.end)}</td><td class="num">${money(r.est)}</td><td class="num">${money(r.act)}</td><td class="num ${up?'':(d>0?'pos':'neg')}">${up?'Upcoming':(d>0?'+':'')+money(d)}</td></tr>`; }).join('') + `<tr><td colspan="4"><b>Total</b></td><td class="num"><b>${money(est)}</b></td><td class="num"><b>${money(act)}</b></td><td class="num"><b>${diff>0?'+':''}${money(diff)}</b></td></tr>` : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">No trips match these filters.</td></tr>`}
+    </tbody></table></div></section>`;
+}
+
+/* ---------- Actions ---------- */
+function resetViews(){ CAP = null; FIN = {report:null,item:null}; ANF = {from:'2026-01-01',to:'2027-12-31',dept:'',cc:'',emp:'',trip:''}; }
+function closeMenu(){ const m = $('#menu'); if (m) { m.hidden = true; const b = $('[data-act="menu"]'); b && b.setAttribute('aria-expanded','false'); } }
+const ACTIONS = {
+  menu(t){ const m = $('#menu'), open = m.hidden; m.hidden = !open; t.setAttribute('aria-expanded', String(open)); },
+  signout(){ S.session = null; resetViews(); save(); closeMenu(); go('login'); },
+  reset(){ const s = S.session; S = buildSeed(); S.session = s; save(); closeMenu(); CAP = null; FIN = {report:null,item:null}; ANF = {from:'2026-01-01',to:'2027-12-31',dept:'',cc:'',emp:'',trip:''}; go(HOME[USERS[s].role]); toast('Demo data reset'); },
+  forgot(){ const f = $('#loginform'), e = f.email.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(e)) { showErrors(f, {email:'Enter your work email, then select Forgot password.'}); return; }
+    showErrors(f, {}); toast(`Reset link sent to ${e} (demo: no email is sent)`); },
+  demo(t){ const f = $('#loginform'), u = USERS[t.dataset.id]; f.email.value = u.email; f.password.value = PASSWORD; showErrors(f, {}); $('#loginErr').hidden = true; f.querySelector('button[type=submit]').focus(); },
+  'close-modal': closeModal,
+  details(t){ detailsModal(reqById(t.dataset.id), t.dataset.mode); },
+  approve(t){ decide(t.dataset.id, 'approved'); },
+  reject(t){ decide(t.dataset.id, 'rejected'); },
+  change(t){ decide(t.dataset.id, 'changes'); },
+  'add-expense'(t){ captureReset(t.dataset.id); go('capture/'+t.dataset.id); },
+  'item-remove'(t){ const rep = S.expenses[t.dataset.id]; rep.items = rep.items.filter(i => i.id!==t.dataset.item); save(); render(); toast('Expense item removed'); },
+  'receipt-view'(t){ const item = S.expenses[t.dataset.id].items.find(i => i.id===t.dataset.item);
+    openModal(esc(item.file), `<div class="preview" style="margin-top:0">${itemReceiptHTML(item)}</div>`); },
+  'receipt-replace'(t){ PENDING_REPLACE = {trip:t.dataset.id, item:t.dataset.item}; $('#replaceFile').value = ''; $('#replaceFile').click(); },
+  'save-draft'(){ save(); toast('Draft saved'); },
+  'submit-report'(t){
+    const id = t.dataset.id, rep = S.expenses[id], sc = submissionChecks(id);
+    if (sc.blocking) { toast('Fix the items marked as failed before submitting', 'bad'); const el = $('#subChecks'); el && el.scrollIntoView({block:'center'}); return; }
+    if (!rep.id) rep.id = 'EXP-2026-' + String(S.counters.rep++).padStart(4,'0');
+    rep.status = 'submitted'; rep.submittedOn = DEMO_TODAY; rep.financeNote = ''; save(); render(); toast(`Report ${rep.id} submitted for finance review`);
+  },
+  withdraw(t){ const rep = S.expenses[t.dataset.id]; rep.status = 'draft'; rep.submittedOn = null; save(); render(); toast('Report moved back to draft'); },
+  'cap-pick'(){ $('#capFile').value = ''; $('#capFile').click(); },
+  'cap-sample'(){ capIngest(null, false); },
+  'cap-fail'(){ capIngest(null, true); },
+  'cap-manual'(){ capManual(); },
+  'cap-cancel'(){ const tid = CAP && CAP.tripId; CAP = null; go('expenses/'+(tid||'')); },
+  'line-add'(){ $('#capLines').insertAdjacentHTML('beforeend', lineRow()); const rows = $('#capLines').querySelectorAll('.line'); rows[rows.length-1].querySelector('input').focus(); },
+  'line-remove'(t){ const wrap = $('#capLines'); if (wrap.querySelectorAll('.line').length > 1) t.closest('.line').remove(); else { t.closest('.line').querySelectorAll('input').forEach(i => i.value = ''); } capTotals(); },
+  'fin-report'(t){ FIN.report = t.dataset.id; FIN.item = null; render(); },
+  'fin-item'(t){ FIN.item = t.dataset.id; render(); },
+  'fin-approve'(t){ const rep = S.expenses[t.dataset.id]; rep.status = 'approved'; rep.decidedOn = DEMO_TODAY; rep.financeNote = ''; startSync(t.dataset.id, false); toast(`${rep.id} approved. Sending to SAP.`); },
+  'fin-return'(t){ returnModal(t.dataset.id); },
+  retry(t){ const rep = S.expenses[t.dataset.id]; startSync(t.dataset.id, true); toast(`Retrying ${rep.id} with its original report ID and idempotency key. No duplicate entry can be created.`); },
+  'an-reset'(){ ANF = {from:'2026-01-01',to:'2027-12-31',dept:'',cc:'',emp:'',trip:''}; render(); }
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (a) { e.preventDefault(); closeMenu(); go(a.getAttribute('href').slice(2)); return; }
+  const t = e.target.closest('[data-act]');
+  if (!(t && t.dataset.act==='menu')) closeMenu();
+  if (!t) return;
+  const fn = ACTIONS[t.dataset.act]; if (fn) fn(t, e);
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeMenu(); });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const map = {loginform:doLogin, reqform:doReqSubmit, capform:doCapSave, itinform:doItinSave, returnform:doReturn};
+  const fn = map[e.target.id]; if (fn) fn(e.target);
+});
+document.addEventListener('input', e => {
+  if (e.target.closest('#reqform')) updateReqPreview();
+  if (e.target.closest('#capform')) capTotals();
+  if (e.target.closest('#anfilters') && e.target.type==='date') anUpdate();
+});
+function anUpdate(){
+  const f = $('#anfilters'), user = USERS[S.session];
+  ANF.from = f.from.value || '2000-01-01'; ANF.to = f.to.value || '2100-12-31';
+  ANF.dept = user.role==='manager' ? user.dept : f.dept.value; ANF.cc = f.cc.value; ANF.emp = f.emp.value; ANF.trip = f.trip.value;
+  $('#anResults').innerHTML = analyticsResults(user);
+}
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.closest('#reqform')) updateReqPreview();
+  if (el.closest('#capform') && el.name==='currency') capTotals();
+  if (el.id==='capFile' && el.files[0]) capIngest(el.files[0], false);
+  if (el.id==='f-trip' && el.closest('#itinform')) go('itinerary/'+el.value);
+  if (el.closest('#anfilters')) anUpdate();
+  if (el.dataset && el.dataset.actChange==='gl') { const rep = S.expenses[FIN.report], item = rep.items.find(i => i.id===el.dataset.item); item.gl = el.value; save(); toast('GL account mapping updated'); }
+  if (el.id==='replaceFile' && el.files[0] && PENDING_REPLACE) {
+    const file = el.files[0];
+    if (!/\.(jpe?g|png|pdf)$/i.test(file.name) || file.size > 10*1024*1024) { toast('Upload a JPG, PNG or PDF under 10 MB', 'bad'); return; }
+    const item = S.expenses[PENDING_REPLACE.trip].items.find(i => i.id===PENDING_REPLACE.item);
+    const had = !!item.file;
+    item.file = file.name; if (file.type.startsWith('image/')) BLOBS[item.id] = URL.createObjectURL(file); else delete BLOBS[item.id];
+    PENDING_REPLACE = null; save(); render(); toast(had ? 'Receipt replaced' : 'Receipt attached');
+  }
+});
+
+render();
+})();
+
+</script>
+</body>
+</html>
+Displaying index.html.
