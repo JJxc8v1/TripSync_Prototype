@@ -1,4 +1,3 @@
-# TripSync_Prototype[README.md](https://github.com/user-attachments/files/35901969/README.md)
 # TripSync Business: interactive prototype
 
 One-file prototype of the TripSync Business wireframes (Part B of the final report).
